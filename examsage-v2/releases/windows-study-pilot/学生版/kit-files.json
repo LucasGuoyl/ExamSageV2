@@ -58,7 +58,7 @@
   "src/examsage/storage.py": "a064ee918b2e4e68b7af3c6f3250ecd9cff78ba75a084e4f9a9c46b02a709c11",
   "src/examsage/student_import.py": "111148f3acb3bcf88e73f6145b30dcb7f10a42d1b2af2652798269d3504de078",
   "src/examsage/student_workspace.py": "b2861e7a8b3637dfe407b96fa88b9d538e030a69d683ebaa41218ebfa3d046ec",
-  "src/examsage/study_host.py": "14121f05dd229eaed5d64a2b516b5d5643ba4b1a316ee1406c9a7997e23a6c1d",
+  "src/examsage/study_host.py": "269bc60370693ab198f1f4eeeee32d83b5c3a5024e5b71e2e9f4005c9868b465",
   "src/examsage/study_links.py": "68f3a88bd228a2ef3650d9e94fec0fa2f97546fc7890aa0b77110bf9bd7c29ec",
   "src/examsage/study_reader.py": "241693280cd519d72078c8ef7416db59dcd9a2ee522cf44371498315ed881462",
   "src/examsage/study_review.py": "2fcbf74d935f99814a843c1e2bd205703c1dc500759b4aa7e067d021777903e4",

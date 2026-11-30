@@ -106,6 +106,19 @@ def test_only_issued_local_browser_can_read_or_change_study_state():
     assert not local(h, '127.0.0.1:54321', 'local-capability')
 
 
+def test_local_listener_can_start_with_an_unavailable_name_service(monkeypatch):
+    import socket
+
+    def offline_lookup(host):
+        raise OSError(f'Name service unavailable for {host}')
+
+    monkeypatch.setattr(socket, 'getfqdn', offline_lookup)
+    with study_host.StudioHTTP(None) as server:
+        assert server.server_name == server.socket.getsockname()[0] == '127.0.0.1'
+        assert server.server_port == server.socket.getsockname()[1] > 0
+        assert server.authority == f'127.0.0.1:{server.server_port}'
+
+
 def test_http_local_launcher_reopens_same_instance_and_removes_entry(tmp_path, monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     from http.client import HTTPConnection

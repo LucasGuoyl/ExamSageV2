@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+from socketserver import TCPServer
 import sqlite3
 import subprocess
 import sys
@@ -278,6 +279,11 @@ class StudioHTTP(ThreadingHTTPServer):
         self.intake = threading.BoundedSemaphore(2)
         super().__init__(('127.0.0.1', 0), StudioHandler)
         self.authority = '127.0.0.1:' + str(self.server_port)
+
+    def server_bind(self):
+        # The study window uses the numeric loopback address even when DNS is offline.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def get_request(self):
         sock, address = super().get_request()
