@@ -1,10 +1,16 @@
 # ExamSage V2
 
-ExamSage V2 is a Windows study app for students revising with their own past papers, lecture notes and answer keys. Ask a question about your course, follow up in the same conversation and open the original page behind each cited point. Answers use the Codex allowance included in your ChatGPT plan.
+ExamSage V2 is a study app for Mac and Windows for students revising with their own past papers, lecture notes and answer keys. Ask a question about your course, follow up in the same conversation and open the original page behind each cited point. Answers use the Codex allowance included in your ChatGPT plan.
 
 Say a marking scheme gives the answer to question 2(b), but you are unsure why the method works. Ask ExamSage to find the assumption in the question and the lecture passage that explains it. Read both pages in context, then save the one you want to practise recalling tomorrow.
 
-**[Download the Windows student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/windows-study-pilot/ExamSage-Study-Windows.zip)** · [Step-by-step student guide](README.en.md) · [Build and test from source](examsage-v2/README.md)
+**[Download the Windows student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/windows-study-pilot/ExamSage-Study-Windows.zip)** · **[Download the Mac student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/macos-study-pilot/ExamSage-Study-macOS.zip)** · [Step-by-step student guide](README.en.md) · [Build and test from source](examsage-v2/README.md)
+
+## Start on Mac
+
+1. Sign in to Codex with your ChatGPT account. Use the Codex view in the ChatGPT desktop app on a supported Mac, or sign in through the official Codex CLI. Intel Mac users can use the Intel CLI build. Download the Mac student ZIP above and double-click it in Finder. The ExamSage runtime supports macOS 13 or later on both architectures. [Codex CLI setup](https://developers.openai.com/codex/cli)
+2. Double-click **Start ExamSage.command** for English or **开始学习.command** for Chinese. On first launch Terminal downloads and verifies a private Python runtime and course-reading libraries. Keep that window open while you study. Later launches reuse the installed files.
+3. Your default browser opens ExamSage. Choose **Try the spring lesson** or **Import materials**. Your courses and review history stay under your macOS user account. New answers use your available Codex allowance. [Mac startup and storage guide](examsage-v2/student_kit/MAC-START-HERE.txt)
 
 ## Start on Windows
 
@@ -17,7 +23,7 @@ Say a marking scheme gives the answer to question 2(b), but you are unsure why t
 
 > What is the spring’s extension under the original load? Show the calculation and cite the page that gives the assumptions.
 
-Send the question with **Ctrl+Enter**. Choose **Compare sources** beside the calculation, then open the source card. The English example has just two pages, so you can judge the answer yourself.
+Send the question with **⌘+Enter** on Mac or **Ctrl+Enter** on Windows. Choose **Compare sources** beside the calculation, then open the source card. The English example has just two pages, so you can judge the answer yourself.
 
 | Look in `lesson.txt` | What you should find |
 | --- | --- |
@@ -41,5 +47,5 @@ Choose **Import materials** and give the course a name you will recognise tomorr
 ## What comes with the download
 
 - **Four teaching examples** cover a physics calculation, a mathematical proof, a literary interpretation and a historical source. The study window opens the spring example directly. The four-subject collection is also available through the optional local Codex demo plugin. [Example materials and source credits](examsage-v2/examples/course-packs/README.md)
-- **A local student workspace** keeps imported courses, conversations and review progress under your Windows account. Sending a question passes the question, relevant context and retrieved excerpts to ChatGPT through Codex. Source quotations retain their original language when you switch the interface language. [Your account and files](README.en.md#your-account-and-files) · [Troubleshooting](README.en.md#troubleshooting)
-- **Source code and release checks** let you build the student ZIP yourself. The Windows workflow rebuilds it, compares its contents with the published kit and tests the study flow under Python 3.11 and 3.12. [Developer guide](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml)
+- **A local student workspace** keeps imported courses, conversations and review progress under your computer’s user account. Sending a question passes the question, relevant context and retrieved excerpts to ChatGPT through Codex. Source quotations retain their original language when you switch the interface language. [Your account and files](README.en.md#your-account-and-files) · [Troubleshooting](README.en.md#troubleshooting)
+- **Source code and release checks** let you build the student ZIP yourself. The Windows workflow rebuilds it, compares its contents with the published kit and tests the study flow under Python 3.11 and 3.12. [Developer guide](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)

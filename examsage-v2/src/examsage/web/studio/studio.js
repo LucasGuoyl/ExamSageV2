@@ -69,6 +69,9 @@ if (entry) {
 }
 const capability = entry || sessionStorage.getItem('studio-entry') || '';
 $('language').value = studyLanguage;
+if (navigator.platform.startsWith('Mac')) {
+  $('shortcut').textContent = studyLanguage === 'en' ? '⌘ + Enter to send' : '⌘ + Enter 发送';
+}
 $('language').onchange = () => {
   if (state && $('question').value) {
     sessionStorage.setItem('studio-language-draft', JSON.stringify([draftKey(), $('question').value]));

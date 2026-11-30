@@ -1,6 +1,6 @@
 # ExamSage V2 development guide
 
-This directory contains the course importer, evidence retrieval tools, conversation host and browser study window. To start studying immediately, extract the Windows student kit and run **Start ExamSage.bat**. The launcher uses the official Codex desktop runtime and the signed-in student’s ChatGPT plan. [Download the Windows student kit](releases/windows-study-pilot/ExamSage-Study-Windows.zip?raw=1) · [Student guide](../README.en.md)
+This directory contains the course importer, evidence retrieval tools, conversation host and browser study window. To start studying immediately, extract the Mac or Windows student kit and open **Start ExamSage.command** or **Start ExamSage.bat**. Both use the student’s ChatGPT sign-in through Codex. [Download the Windows student kit](releases/windows-study-pilot/ExamSage-Study-Windows.zip?raw=1) · [Download the Mac student kit](releases/macos-study-pilot/ExamSage-Study-macOS.zip?raw=1) · [Student guide](../README.en.md)
 
 ## Build the student ZIP
 
@@ -35,6 +35,12 @@ To repeat the English browser test, use Node.js with `playwright-core` available
 ```powershell
 node tests/run_studio_language_check.cjs .\.venv\Scripts\python.exe ".\releases\windows-study-pilot\学生版"
 ```
+
+## Build and verify the Mac kit
+
+Run `python tools/build_student_kit.py --platform macos dist/ExamSage-Study-macOS.zip` from this directory. The ZIP contains the two Finder study launchers and their Unix executable modes. Its installation manifest pins the CPython distributions for both architectures and all course library wheels by SHA-256. The launcher prepares a private, reusable runtime on first use.
+
+On a Mac with the development dependencies, unzip the archive into a new folder and run `python tests/macos_recipient_smoke.py "/path/to/extracted kit"`. This exercises first launch, importing a course, reopening the service and reading a source page through the generated plugin, using a disposable home directory. The release workflow also tests the browser UI with a simulated Codex connection on Apple silicon and Intel. [Mac release workflow](../.github/workflows/macos-student.yml)
 
 ## Further reading
 

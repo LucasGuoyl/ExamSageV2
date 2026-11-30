@@ -42,7 +42,7 @@ jobs:
           release = Path("releases/windows-study-pilot")
           archive = release / "ExamSage-Study-Windows.zip"
           extracted = release / "学生版"
-          assert hashlib.sha256(archive.read_bytes()).hexdigest() == "14f4d33a6dbffdb29d5037487b1a980905894d16d2ae37676dbf00650b49ee56"
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == "e13bc340cb82fbad9e5c4d32491512a51a6044bf6a446c50b9a0d53eb0d28564"
           assert Path("../最新版启动入口/启动押题宝.bat").is_file()
           assert (extracted / "开始学习.bat").is_file()
           assert Path("../Start ExamSage.bat").is_file()

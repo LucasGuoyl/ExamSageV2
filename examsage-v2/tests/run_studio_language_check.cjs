@@ -14,7 +14,7 @@ async function main() {
   const timer = setTimeout(() => host.kill(), 100_000);
   try {
     const [url] = await Promise.race([once(lines, 'line'), once(host, 'exit').then(() => {throw Error('Fixture exited before launching');})]);
-    browser = await chromium.launch({headless:true,channel:'msedge'});
+    browser = await chromium.launch({headless:true,channel:process.platform === 'darwin' ? 'chrome' : 'msedge'});
     const page = await browser.newPage({viewport:{width:1400,height:900}});
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));

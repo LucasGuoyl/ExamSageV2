@@ -1,8 +1,10 @@
-"""Find the current user's registered Windows desktop package after Store updates."""
+"""Locate the installed Codex executable on the student's desktop."""
 import ctypes
 import os
 from pathlib import Path
 import re
+import shutil
+import sys
 
 
 FAMILY = 'OpenAI.Codex_2p2nqsd0c76g0'
@@ -10,6 +12,7 @@ PACKAGE = re.compile(r'OpenAI\.Codex_(\d+\.\d+\.\d+\.\d+)_(?:x64|x86|arm64|neutr
 BUFFER_REQUIRED = 122
 UINT = ctypes.c_uint32
 WSTRING = ctypes.c_wchar_p
+MAC_APPLICATIONS = Path('/Applications')
 
 
 def _package_names():
@@ -40,6 +43,22 @@ def _install_path(package):
 
 
 def registered_cli():
+    if sys.platform == 'darwin':
+        for apps in (MAC_APPLICATIONS, Path.home()/'Applications'):
+            for bundle in ('ChatGPT.app', 'Codex.app'):
+                resources = apps/bundle/'Contents'/'Resources'
+                for program in (resources/'codex-cli/CodexCLI.app/Contents/MacOS/codex', resources/'codex'):
+                    if program.is_file() and os.access(program, os.X_OK):
+                        return program
+        # Finder and Terminal can have different PATHs. Check both standard
+        # Homebrew prefixes when the CLI was installed without the desktop app.
+        found = shutil.which('codex')
+        if found:
+            return Path(found)
+        for program in (Path('/opt/homebrew/bin/codex'), Path('/usr/local/bin/codex')):
+            if program.is_file() and os.access(program, os.X_OK):
+                return program
+        return None
     versions = []
     for name in _package_names():
         match = PACKAGE.fullmatch(name)

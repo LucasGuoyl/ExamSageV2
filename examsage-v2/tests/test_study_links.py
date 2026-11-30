@@ -2,6 +2,7 @@
 from contextlib import closing
 from io import BytesIO
 import json
+import sys
 from pathlib import PurePosixPath
 from uuid import uuid4
 
@@ -143,7 +144,8 @@ def test_existing_older_ui_is_reported_without_opening_it(tmp_path, monkeypatch)
     opened=[]
     with pytest.raises(StudentServerBusy,match='旧版'):
         study_host._reopen(marker,opened.append)
-    with pytest.raises(StudentServerBusy,match='Start ExamSage.bat'):
+    launcher = r'Start ExamSage\.command' if sys.platform == 'darwin' else r'Start ExamSage\.bat'
+    with pytest.raises(StudentServerBusy,match=launcher):
         study_host._reopen(marker,opened.append,language='en')
     assert not opened and marker.exists()
 

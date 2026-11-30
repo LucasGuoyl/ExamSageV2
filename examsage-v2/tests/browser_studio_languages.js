@@ -1,10 +1,12 @@
 async (page) => {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const mac = await page.evaluate(() => navigator.platform.startsWith('Mac'));
+  if (mac) assert((await page.locator('#shortcut').innerText()).includes('⌘'), 'Show the Mac send shortcut');
   await page.getByRole('button', {name: 'Try the spring lesson'}).click();
   await page.waitForFunction(() => document.querySelector('#courseName').textContent.includes('Linear spring'));
   for (const question of ['What is the spring stiffness?', 'What units appear on its source page?']) {
     await page.locator('#question').fill(question);
-    await page.locator('#question').press('Control+Enter');
+    await page.locator('#question').press(mac ? 'Meta+Enter' : 'Control+Enter');
     await page.getByText('The stiffness is 200 N/m.', {exact: true}).last().waitFor();
     await page.waitForFunction(n => document.querySelectorAll('.point-action').length === n,
       question.startsWith('What is') ? 1 : 2);

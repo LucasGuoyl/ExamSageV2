@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import sys
 
 from .import_receipt import checked_child, read_import
 from .domain import Scope
@@ -111,6 +112,12 @@ class StudentWorkspace:
 
 def recipient_workspace_root():
     """The profile directory belongs to the local host, never to tool arguments."""
+    if sys.platform == 'darwin':
+        root = Path.home()/'Library'/'Application Support'/'ExamSage'/'student-workspaces'
+        if not root.is_absolute():
+            raise ValueError('The macOS home directory must be an absolute path')
+        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        return source_path(root)
     folder = os.environ.get('LOCALAPPDATA', '')
     if not folder and os.name == 'nt':
         # A desktop host may filter environment variables in plugin processes.

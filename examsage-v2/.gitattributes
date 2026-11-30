@@ -5,3 +5,5 @@ examples/course-packs/** -text
 examples/course-packs-en/** -text
 releases/windows-study-pilot/** -text
 *.bat -text
+student_kit/macos/** text eol=lf
+releases/macos-study-pilot/*.zip -text

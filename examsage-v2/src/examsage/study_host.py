@@ -13,6 +13,7 @@ import re
 import secrets
 import sqlite3
 import subprocess
+import sys
 import threading
 import time
 from urllib.parse import urlsplit
@@ -360,6 +361,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.server.intake.release()
 
 
+def _english_launcher():
+    return 'Start ExamSage.command' if sys.platform == 'darwin' else 'Start ExamSage.bat'
+
+
 def _launch(url):
     if os.name == 'nt':
         for var in ('ProgramFiles(x86)', 'ProgramFiles'):
@@ -371,7 +376,7 @@ def _launch(url):
                     return
     if not webbrowser.open_new_tab(url):
         if urlsplit(url).path == '/en/':
-            raise RuntimeError('Set a default browser, then run Start ExamSage.bat again.')
+            raise RuntimeError(f'Set a default browser, then run {_english_launcher()} again.')
         raise RuntimeError('无法打开浏览器。请设置默认浏览器后再运行「开始学习」。')
 
 
@@ -393,7 +398,7 @@ def _reopen(marker, launch, language='zh'):
             version = _studio_version()
             if record.get('version') != version or running.get('version') != version:
                 if language == 'en':
-                    raise StudentServerBusy('An older study window is using this workspace. Close it, allow up to ten minutes for the local service to exit, then open Start ExamSage.bat.')
+                    raise StudentServerBusy(f'An older study window is using this workspace. Close it, allow up to ten minutes for the local service to exit, then open {_english_launcher()}.')
                 raise StudentServerBusy('旧版学习窗口仍占用此工作区。请先关闭旧版窗口，等其本机服务退出后，再双击新版“开始学习”。旧服务关闭窗口后可能需要十分钟退出。')
     except (OSError, ValueError, KeyError, TypeError, HTTPException):
         return False
@@ -413,7 +418,7 @@ def open_studio(*, workspace=None, launch=None, language='zh'):
         if _reopen(marker, launch, language):
             return
         if language == 'en':
-            raise StudentServerBusy('The study workspace is already open. Return to the existing window, or close it and reopen Start ExamSage.bat when its local service exits.') from None
+            raise StudentServerBusy(f'The study workspace is already open. Return to the existing window, or close it and reopen {_english_launcher()} when its local service exits.') from None
         raise
     with closing(desk), StudioHTTP(Studio(desk)) as server:
         record = {'port':server.server_port, 'instance':server.instance, 'capability':server.capability,

@@ -47,7 +47,7 @@ def prepare(language='zh'):
     if target.exists():
         receipt = json.loads((target/'prepared.json').read_bytes())
         if receipt != {**identity, 'files':inventory(target)}:
-            raise ValueError('The prepared plugins differ from this kit or its language. Extract the ZIP into a new folder. Your personal courses stay in your Windows workspace.')
+            raise ValueError('The prepared plugins differ from this kit or its language. Extract the ZIP into a new folder. Your personal courses stay in your local workspace.')
         return target
     with TemporaryDirectory(dir=KIT, prefix='.prep-') as work:
         stage = Path(work)/'market'

@@ -1,8 +1,14 @@
 # ExamSage V2 student guide
 
-This guide takes you from a fresh Windows download to a second revision session. Start with the spring example to learn how the citations work, then repeat the same steps with one of your own past papers.
+This guide takes you from a fresh student download to a second revision session. Start with the spring example to learn how the citations work, then repeat the same steps with one of your own past papers.
 
-## Open the app
+## Open the app on Mac
+
+1. Sign in through the Codex view in the ChatGPT desktop app, or install the official Codex CLI and choose **Sign in with ChatGPT**. The CLI is also an option on Intel Macs. Download and extract the student ZIP in Finder. Both architectures use the same ExamSage ZIP and require macOS 13 or later. The ChatGPT desktop app requires macOS 14 or later. [Download the Mac student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/macos-study-pilot/ExamSage-Study-macOS.zip) · [Desktop requirements](https://help.openai.com/en/articles/9275200) · [Codex CLI setup](https://developers.openai.com/codex/cli)
+2. Open **Start ExamSage.command** for English or **开始学习.command** for Chinese. The first launch needs internet access to download the verified Python runtime and libraries. It installs them in your user profile. No Homebrew, system Python or model API key is required.
+3. Keep the Terminal window open. In the browser, choose a course or open the spring example. Use **⌘+Enter** to send a question. To exit, press **Control+C** in the starter Terminal. [Mac startup instructions](examsage-v2/student_kit/MAC-START-HERE.txt)
+
+## Open the app on Windows
 
 1. Open the official Codex desktop app on Windows and sign in with your ChatGPT account. For new answers, you need internet access and available Codex usage in your plan. The student kit uses the Python runtime supplied with Codex. You do not need a model API key.
 2. Download the student ZIP and use **Extract All** in File Explorer. Pick a folder you can write to and keep all the extracted files together. [Download the Windows student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/windows-study-pilot/ExamSage-Study-Windows.zip)
@@ -11,7 +17,7 @@ This guide takes you from a fresh Windows download to a second revision session.
 
 ## Try a question and a follow-up
 
-Choose **Try the spring lesson** on the welcome screen or **Open spring example** in the sidebar. Paste the following question. Press **Ctrl+Enter** to send, or click the send arrow. **Enter** starts a new line.
+Choose **Try the spring lesson** on the welcome screen or **Open spring example** in the sidebar. Paste the following question. Press **⌘+Enter** on Mac or **Ctrl+Enter** on Windows to send, or click the send arrow. **Enter** starts a new line.
 
 > What is the spring’s extension under the original load? Cite the page with the assumptions and the page with the calculation.
 
@@ -47,7 +53,7 @@ After choosing an option, send your letter and your reason. If there is no offic
 3. Open the paper page and check the exact question and subpart. For a question such as 2(b), read the start of question 2 as well. Then open the key or lecture page and check whether it supports the specific option, formula or rule.
 4. Use the filename and **file page** to find the same passage in your own copy. Page numbering starts at the first page of the file, including any cover. A printed footer can show a different number. For charts or equations, choose **View page image** when available and zoom in. If the figure is unreadable, treat that part of the conclusion as unresolved.
 
-**Alt+R** opens the source reader and **Alt+Q** returns to the question box. A useful follow-up when the matching lecture page is ambiguous is “Quote the words connecting this rule to question 2(b). Which condition, if any, still needs to be checked?”
+On Windows, **Alt+R** opens the source reader and **Alt+Q** returns to the question box. The on-screen source controls work on both platforms. A useful follow-up when the matching lecture page is ambiguous is “Quote the words connecting this rule to question 2(b). Which condition, if any, still needs to be checked?”
 
 ## Use past papers to choose what to practise
 
@@ -57,7 +63,7 @@ For a historical check, add “Use only sources available before the exam.” Th
 
 ## Continue tomorrow
 
-On a source page you want to remember, choose **Add to course review**. The next time you open ExamSage under the same Windows account, select the course and open **Course review**.
+On a source page you want to remember, choose **Add to course review**. The next time you open ExamSage under the same computer account, select the course and open **Course review**.
 
 1. Open the saved page from **To review**. Try retrieving the answer from memory. For the spring, explain why force divided by stiffness has units of length.
 2. Select **Reveal source page** and compare the original with what you recalled. You can edit the question you want to see next time.
@@ -69,25 +75,25 @@ To continue the original discussion instead, open the earlier conversation from 
 
 | What you see | What to do |
 | --- | --- |
-| The launcher cannot find the student kit or runtime | Extract the entire ZIP, then launch from the extracted folder. If the message names the Codex desktop Python runtime, open the official Codex desktop app and check its installation. |
-| An older study window is using the workspace | Close the older window, allow up to ten minutes for its local service to exit, then double-click **Start ExamSage.bat** again. |
+| The launcher cannot find the student kit or runtime | Extract the entire ZIP, then launch from the extracted folder. On Windows, check the Codex desktop installation. On Mac, retry the first launch with internet access to GitHub and PyPI. |
+| An older study window is using the workspace | Close the older window, allow up to ten minutes for its local service to exit, then reopen the launcher for your platform. |
 | A course opens but a new answer cannot start | Check your internet connection, your ChatGPT sign-in in Codex and the account’s available Codex allowance. The model request stops if included usage cannot be verified or has been exhausted. |
 | The result links to a lecture but you wanted a past-paper question | Check the selected course, confirm that the paper was included and labelled **Past paper**, and ask again with its year and exact question or subquestion number. |
 | The file page differs from a printed number, or a formula looks incomplete | Use the filename and file-page count to locate the passage. Open **View page image** when offered. If needed, compare the same page in the original PDF or slides. |
-| Yesterday’s saved page seems missing | Reopen the same Windows account and course. Check both **To review** and **Learned**. Previous chat messages are in the conversation sidebar. |
+| Yesterday’s saved page seems missing | Reopen the same computer account and course. Check both **To review** and **Learned**. Previous chat messages are in the conversation sidebar. |
 
 ## Your account and files
 
-Imported courses, conversations and review progress live under `%LOCALAPPDATA%\ExamSage\student-workspaces`. People sharing a Windows login share that student space. When you send a question, the Codex host sends the question, relevant conversation context and retrieved course excerpts to ChatGPT. Use materials you are authorised to study this way.
+Imported courses, conversations and review progress live under `~/Library/Application Support/ExamSage/student-workspaces` on Mac and `%LOCALAPPDATA%\ExamSage\student-workspaces` on Windows. People sharing an operating-system login share that student space. When you send a question, the Codex host sends the question, relevant conversation context and retrieved course excerpts to ChatGPT. Use materials you are authorised to study this way.
 
-For offline reading, the **Import Course Files.bat** workflow gives you a local reader address after a successful import. Open that address to inspect the imported material. Generating a new model answer requires the signed-in Codex connection.
+For offline reading, the **Import Course Files** launcher gives you a local reader address after a successful import. Open that address to inspect the imported material. Generating a new model answer requires the signed-in Codex connection.
 
 ## Optional course tools inside Codex
 
-The main study window opens directly from **Start ExamSage.bat**. If you also want to ask about a course in a native Codex chat, keep the extracted kit in a permanent folder and follow these steps.
+The main study window opens directly from **Start ExamSage.command** on Mac or **Start ExamSage.bat** on Windows. If you also want to ask about a course in a native Codex chat, keep the extracted kit in a permanent folder and follow these steps.
 
-1. Run **Register Student Plugins.bat**. In the Codex plugin directory, open **ExamSage Student**, then install and enable **ExamSage · My courses** and **ExamSage · Four subject demos**. Fully exit and reopen Codex if the tools do not appear.
-2. Use **Import Course Files.bat** to add your own course through the file picker. For the demo plugin, choose among physics, mathematics, literature and history. [Demo lessons and suggested questions](examsage-v2/examples/course-packs/README.md)
+1. Run **Register Student Plugins.command** on Mac or **Register Student Plugins.bat** on Windows. In the Codex plugin directory, open **ExamSage Student**, then install and enable **ExamSage · My courses** and **ExamSage · Four subject demos**. Fully exit and reopen Codex if the tools do not appear.
+2. Use **Import Course Files.command** on Mac or **Import Course Files.bat** on Windows to add your own course through the file picker. For the demo plugin, choose among physics, mathematics, literature and history. [Demo lessons and suggested questions](examsage-v2/examples/course-packs/README.md)
 3. In a Codex chat with the course tools enabled, ask “List the courses available to me.” Choose one, then ask for a passage by filename and page. Keep the extracted folder in place because the plugin registration refers to files there.
 
-[Repository home](README.md) · [Developer and build instructions](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml)
+[Repository home](README.md) · [Developer and build instructions](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)

@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import shlex
 import shutil
 import sys
 
@@ -50,7 +51,9 @@ def build_package(output: Path, library: Path | None, courses: list[str], python
     # Preserve the established real-course namespace; other identities are unique.
     version = STUDENT_PLUGIN_VERSION if recipient else PLUGIN_VERSION
     server_name = 'examsage' if plugin_name == 'examsage-courses' else 'plugin_'+plugin_name.replace('-', '_')
-    output, python = output.resolve(), python.resolve()
+    output = output.resolve()
+    # A macOS virtual environment selects its packages by the symlinked executable path.
+    python = python.absolute() if sys.platform == 'darwin' else python.resolve()
     if recipient != (library is None):
         raise ValueError('Student packages accept only bundled examples. Local packages require a course library.')
     if library is not None:
@@ -108,14 +111,23 @@ def build_package(output: Path, library: Path | None, courses: list[str], python
     (output / 'local-settings.json').write_text(json.dumps(settings,ensure_ascii=False),encoding='utf-8')
     flags = ['-I','-B'] if recipient else ['-B']
     server_entry = str(Path('${PLUGIN_ROOT}')/'server.py') if recipient else '${PLUGIN_ROOT}/server.py'
-    executable = str(python).replace('%', '%%')
-    if any(c in executable for c in ('"', '\r', '\n')):
-        raise ValueError('Unsupported executable path')
-    (output / 'launch.cmd').write_text(
-        '@echo off\nsetlocal DisableDelayedExpansion\n'
-        '"%SystemRoot%\\System32\\chcp.com" 65001 >nul\nif errorlevel 1 exit /b 1\n'
-        f'"{executable}" {" ".join(flags)} "%~dp0server.py"\nexit /b %errorlevel%\n', encoding='utf-8')
-    connection = {'type': 'stdio', 'command': './launch.cmd', 'args': []}
+    if sys.platform == 'darwin':
+        server_entry = '${PLUGIN_ROOT}/server.py'
+        launcher = output/'launch.sh'
+        launcher.write_text(
+            f'#!/bin/sh\nexec {shlex.quote(str(python))} {" ".join(flags)} "$(/usr/bin/dirname "$0")/server.py"\n',
+            encoding='utf-8', newline='\n')
+        launcher.chmod(0o755)
+    else:
+        executable = str(python).replace('%', '%%')
+        if any(c in executable for c in ('"', '\r', '\n')):
+            raise ValueError('Unsupported executable path')
+        launcher = output/'launch.cmd'
+        launcher.write_text(
+            '@echo off\nsetlocal DisableDelayedExpansion\n'
+            '"%SystemRoot%\\System32\\chcp.com" 65001 >nul\nif errorlevel 1 exit /b 1\n'
+            f'"{executable}" {" ".join(flags)} "%~dp0server.py"\nexit /b %errorlevel%\n', encoding='utf-8')
+    connection = {'type': 'stdio', 'command': './'+launcher.name, 'args': []}
     files = {'plugin.json': manifest,
              'mcp.json': {'$schema': 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
                           'mcpServers': {server_name: connection}},
@@ -130,7 +142,8 @@ def build_package(output: Path, library: Path | None, courses: list[str], python
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
     if recipient:
-        (output/'README.txt').write_text('Keep this folder in place. Personal courses belong to the current Windows user. Demo courses ship with the plugin.\n', encoding='utf-8')
+        system = 'macOS' if sys.platform == 'darwin' else 'Windows'
+        (output/'README.txt').write_text(f'Keep this folder in place. Personal courses belong to the current {system} user. Demo courses ship with the plugin.\n', encoding='utf-8')
     else:
         (output / 'LOCAL-ONLY.txt').write_text(
             'Local verification candidate. Installation, publication and host acceptance are pending.\n'

@@ -1,4 +1,4 @@
-"""Create the Windows student ZIP from a closed list of first-party inputs."""
+"""Create the Windows or macOS student ZIP from a closed list of first-party inputs."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -16,7 +16,9 @@ KIT_MODULES = ['course_draft.py','course_pack.py','course_reader.py','course_lib
                'chat_models.py','model_runtime.py','learning_state.py','study_review.py']
 
 
-def build(output):
+def build(output, *, platform='windows'):
+    if platform not in ('windows', 'macos'):
+        raise ValueError('Choose windows or macos')
     files = {f'src/examsage/{name}':(ROOT/'src/examsage'/name).read_bytes()
              for name in MODULES + KIT_MODULES}
     for name in ('plugin/skills/course-study/SKILL.md','src/examsage/web/course-reader.html'):
@@ -37,19 +39,18 @@ def build(output):
             for doc in docs:
                 name = f'examples/{collection}/{subject}/{doc}'
                 files[name] = (ROOT/name).read_bytes()
-    for name in ('kit.py','学生使用说明.txt','STUDENT-GUIDE.txt'):
-        files[name] = (ROOT/'student_kit'/name).read_bytes()
-    for name, action in [('开始学习.bat','study'),('1-登记学生插件.bat','register'),('2-导入自己的课件.bat','picker'),
-                         ('Start ExamSage.bat','study --language en'),
-                         ('Register Student Plugins.bat','register --language en'),
-                         ('Import Course Files.bat','picker --language en')]:
-        # Only fixed commands run on double-click. Student paths come from the file picker.
-        lines = ['@echo off','setlocal DisableDelayedExpansion',
-                 'set "runtime=%USERPROFILE%\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe"',
-                 'if exist "%runtime%" goto ready','echo Codex desktop Python runtime was not found.',
-                 'echo Open the included student guide for requirements.','pause','exit /b 1',':ready',
-                 f'"%runtime%" -I -B -X utf8 "%~dp0kit.py" {action}','set "result=%errorlevel%"','pause','exit /b %result%']
-        files[name] = ('\r\n'.join(lines)+'\r\n').encode('ascii')
+    files['kit.py'] = (ROOT/'student_kit/kit.py').read_bytes()
+    if platform == 'macos':
+        for name in ('MAC-START-HERE.txt', 'macos/start.sh', 'macos/requirements.txt', 'macos/python-runtime.tsv'):
+            files[name] = (ROOT/'student_kit'/name).read_bytes()
+        for name, action in [('Start ExamSage.command','study --language en'), ('开始学习.command','study --language zh'),
+                             ('Register Student Plugins.command','register --language en'), ('Import Course Files.command','picker --language en')]:
+            files[name] = ('#!/bin/sh\nset -eu\ncd -P "$(dirname "$0")"\n'
+                           f'exec /bin/sh ./macos/start.sh {action}\n').encode('ascii')
+    else:
+        files.update(windows_launchers())
+        for name in ('学生使用说明.txt','STUDENT-GUIDE.txt'):
+            files[name] = (ROOT/'student_kit'/name).read_bytes()
     files['kit-files.json'] = json.dumps({n:sha256(d).hexdigest() for n,d in sorted(files.items())},
                                          indent=2,ensure_ascii=False).encode('utf-8')
     output = Path(output).resolve()
@@ -62,12 +63,35 @@ def build(output):
             for name, data in sorted(files.items()):
                 item = ZipInfo(name,(2026,1,1,0,0,0))
                 item.compress_type = ZIP_DEFLATED
+                if platform == 'macos':
+                    item.create_system = 3
+                    item.external_attr = (0o100755 if name.endswith(('.command','.sh')) else 0o100644) << 16
+                else:
+                    item.create_system = 0  # Stable Windows ZIP metadata on every build host.
                 archive.writestr(item,data)
         temp.rename(output)
+
+
+def windows_launchers():
+    files = {}
+    for name, action in [('开始学习.bat','study'),('1-登记学生插件.bat','register'),('2-导入自己的课件.bat','picker'),
+                         ('Start ExamSage.bat','study --language en'),
+                         ('Register Student Plugins.bat','register --language en'),
+                         ('Import Course Files.bat','picker --language en')]:
+        # Only fixed commands run on double-click. Student paths come from the file picker.
+        lines = ['@echo off','setlocal DisableDelayedExpansion',
+                 'set "runtime=%USERPROFILE%\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe"',
+                 'if exist "%runtime%" goto ready','echo Codex desktop Python runtime was not found.',
+                 'echo Open the included student guide for requirements.','pause','exit /b 1',':ready',
+                 f'"%runtime%" -I -B -X utf8 "%~dp0kit.py" {action}','set "result=%errorlevel%"','pause','exit /b %result%']
+        files[name] = ('\r\n'.join(lines)+'\r\n').encode('ascii')
+    return files
 
 
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path)
-    build(parser.parse_args().output)
+    parser.add_argument('--platform', choices=('windows','macos'), default='windows')
+    args = parser.parse_args()
+    build(args.output, platform=args.platform)

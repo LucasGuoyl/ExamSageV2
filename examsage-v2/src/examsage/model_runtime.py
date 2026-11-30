@@ -12,6 +12,7 @@ from pathlib import Path
 import queue
 import shutil
 import subprocess
+import sys
 import threading
 import time
 
@@ -90,6 +91,8 @@ def safe_environment(source=None):
     allowed = {'PATH', 'SYSTEMROOT', 'WINDIR', 'COMSPEC', 'TEMP', 'TMP',
                'USERPROFILE', 'LOCALAPPDATA', 'APPDATA', 'HOMEDRIVE', 'HOMEPATH',
                'PROGRAMFILES', 'PROGRAMFILES(X86)', 'PROGRAMDATA'}
+    if sys.platform == 'darwin':
+        allowed.update({'HOME', 'TMPDIR'})
     return {k: v for k, v in source.items() if k.upper() in allowed}
 
 
