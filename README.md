@@ -1,21 +1,23 @@
+<img src="assets/examsage.png" width="88" height="88" alt="ExamSage owl">
+
 # ExamSage V2
 
 Study from your own lecture notes, past papers and answer keys. Ask about a question, open the page behind each claim and save the passages you want to revisit.
 
-**[Download ExamSage Study 3.1.4 for Windows (ZIP)](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip)** · [SHA-256 checksum](examsage-v2/releases/v3.1.4/SHA256SUMS.txt) · [Student guide](README.en.md) · [Mac pilot](#start-on-mac)
+**[Download ExamSage Study 3.1.5 for Windows (ZIP)](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip)** · [SHA-256 checksum](examsage-v2/releases/v3.1.5/SHA256SUMS.txt) · [Student guide](README.en.md) · [Mac pilot](#start-on-mac)
 
-**Windows public beta** · The ZIP contains the general study app and sample lessons. You can import your own courses. The Mac pilot is a separate download.
+**What’s new in 3.1.5** · Look for the purple owl on `ExamSage.exe`, in the sidebar and on the welcome screen. The Windows beta includes sample lessons and lets you import your own courses. The Mac pilot is a separate download.
 
 ## Start on Windows
 
 You need Microsoft Edge and the official Codex desktop app on Windows. Open Codex and sign in with your ChatGPT account. Model answers require internet access and available Codex usage on your plan. No API key or plugin setup is required.
 
-1. **Download the [Windows beta ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip).** Choose `ExamSage-Study-Windows.zip`. GitHub’s **Code → Download ZIP** gives you the entire source repository.
+1. **Download the [Windows beta ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip).** Choose `ExamSage-Study-Windows.zip`. GitHub’s **Code → Download ZIP** gives you the entire source repository.
 2. **Extract the app.** In File Explorer, right-click the ZIP, choose **Extract All** and select a folder where you can save files.
 3. **Open `ExamSage.exe`** inside the extracted folder. Look for **Study workspace**. If you see **押题宝 · 学习空间**, choose **English** at the bottom of the sidebar. You can change the language again after reopening.
 4. **Make a shortcut** if you want one-click access next time. Right-click `ExamSage.exe` and choose **Show more options → Send to → Desktop (create shortcut)**. Leave the EXE and the other files together in the extracted folder.
 
-The beta executable is unsigned. [Verify the ZIP](README.en.md#verify-the-windows-download) before opening it and follow your institution’s software policy. For 3.1.4, use `ExamSage.exe` in the extracted beta folder. The BAT shortcut at the root of the source repository opens the earlier pilot.
+The beta executable is unsigned. [Verify the ZIP](README.en.md#verify-the-windows-download) before opening it and follow your institution’s software policy. For 3.1.5, use `ExamSage.exe` in the extracted beta folder. The BAT shortcut at the root of the source repository opens the earlier pilot.
 
 ## Import your first course
 
@@ -67,4 +69,4 @@ If you [report a problem](https://github.com/LucasGuoyl/ExamSageV2/issues), incl
 - [Student guide](README.en.md) · [Troubleshooting](README.en.md#troubleshooting) · [Example materials and credits](examsage-v2/examples/course-packs/README.md)
 - [Developer guide](examsage-v2/README.md) · [Windows pilot checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac pilot checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)
 
-The 3.1.4 public beta is a separately packaged Windows build. The existing source build and CI checks still target the earlier pilots. Use the versioned ZIP above for the beta.
+The 3.1.5 public beta is a separately packaged Windows build. The existing source build and CI checks still target the earlier pilots. Use the versioned ZIP above for the beta.

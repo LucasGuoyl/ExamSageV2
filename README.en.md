@@ -1,12 +1,14 @@
+<img src="assets/examsage.png" width="64" height="64" alt="ExamSage owl">
+
 # ExamSage V2 student guide
 
-[Windows 3.1.4 public beta](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip) · [Mac pilot](#open-the-app-on-mac) · [Import a course](#import-a-past-paper-with-the-materials-needed-to-check-it) · [Troubleshooting](#troubleshooting)
+[Windows 3.1.5 public beta](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip) · [Mac pilot](#open-the-app-on-mac) · [Import a course](#import-a-past-paper-with-the-materials-needed-to-check-it) · [Troubleshooting](#troubleshooting)
 
 ## Open the app on Windows
 
 1. Open the official Codex desktop app on Windows and sign in with ChatGPT. Keep Microsoft Edge installed. ExamSage uses the runtime supplied with Codex. You need an internet connection and available Codex usage for new answers. No model API key is required.
-2. [Download the Windows 3.1.4 public beta](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip). Save `ExamSage-Study-Windows.zip` and [check its SHA-256](#verify-the-windows-download). This beta is unsigned. Follow your institution’s software policy if Windows blocks it.
-3. Right-click the ZIP in File Explorer, select **Extract All** and choose a writable folder. Keep the complete folder together. You can make a desktop shortcut to `ExamSage.exe` without moving the executable.
+2. [Download the Windows 3.1.5 public beta](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip). Save `ExamSage-Study-Windows.zip` and [check its SHA-256](#verify-the-windows-download). This beta is unsigned. Follow your institution’s software policy if Windows blocks it.
+3. Right-click the ZIP in File Explorer, select **Extract All** and choose a writable folder. Keep the complete folder together. Look for the purple owl on `ExamSage.exe`. To add a shortcut, right-click it and choose **Show more options → Send to → Desktop (create shortcut)**. If you are upgrading, point your shortcut to the new folder.
 4. Open **`ExamSage.exe`** in the extracted folder. It opens **Study workspace** in an Edge window. If the title reads **押题宝 · 学习空间**, choose **English** at the bottom of the sidebar. In a narrow window, open the menu at the top left to see the sidebar.
 5. Choose **Import materials** to study your own files, or use **Try the spring lesson** for a two-page introduction. Reopening the same EXE brings the active window forward. Before switching from a previous version, save any unsent text and close the old window.
 
@@ -18,7 +20,7 @@ Open the folder containing the downloaded ZIP in File Explorer. Type `powershell
 Get-FileHash -LiteralPath '.\ExamSage-Study-Windows.zip' -Algorithm SHA256
 ```
 
-Compare the entire hash with [SHA256SUMS.txt](examsage-v2/releases/v3.1.4/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If they differ, leave the file unopened and download the ZIP again from the link above.
+Compare the entire hash with [SHA256SUMS.txt](examsage-v2/releases/v3.1.5/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If they differ, leave the file unopened and download the ZIP again from the link above.
 
 ## Open the app on Mac
 
@@ -88,7 +90,7 @@ To continue the original discussion instead, open the earlier conversation from 
 
 | What you see | What to do |
 | --- | --- |
-| You see the repository files or only a BAT launcher | Download the [Windows beta ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip), extract it, then open `ExamSage.exe` in that folder. |
+| You see the repository files or only a BAT launcher | Download the [Windows beta ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip), extract it, then open `ExamSage.exe` in that folder. |
 | You cannot see **Import materials** | Open the sidebar menu or use the paperclip next to the question box. In Chinese, the sidebar button reads **导入课件**. |
 | The import form stays open | Check the message above the submit button. Fill in both fields and verify the file types, number of files and total size. Select the corrected files and submit again. |
 | The launcher cannot find the student kit or runtime | Extract the entire ZIP, then launch from the extracted folder. On Windows, check the Codex desktop installation. On Mac, retry the first launch with internet access to GitHub and PyPI. |

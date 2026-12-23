@@ -1,12 +1,14 @@
+<img src="../assets/examsage.png" width="64" height="64" alt="ExamSage owl">
+
 # ExamSage V2 development guide
 
-This directory contains the course importer, evidence retrieval tools, conversation host and browser study window. Students can [download the Windows 3.1.4 public beta](releases/v3.1.4/ExamSage-Study-Windows.zip?raw=1) and open `ExamSage.exe` after extracting it. The [Mac pilot](releases/macos-study-pilot/ExamSage-Study-macOS.zip?raw=1) opens with `Start ExamSage.command`. See the [student guide](../README.en.md) for setup and course import.
+This directory contains the course importer, evidence retrieval tools, conversation host and browser study window. Students can [download the Windows 3.1.5 public beta](releases/v3.1.5/ExamSage-Study-Windows.zip?raw=1) and open `ExamSage.exe` after extracting it. The [Mac pilot](releases/macos-study-pilot/ExamSage-Study-macOS.zip?raw=1) opens with `Start ExamSage.command`. See the [student guide](../README.en.md) for setup and course import.
 
-## Windows public beta 3.1.4
+## Windows public beta 3.1.5
 
-The frozen Windows archive and its [SHA-256 checksum](releases/v3.1.4/SHA256SUMS.txt) are in `releases/v3.1.4/`. The version identifies the distributed app, its Windows launcher and student guides. The bundled Python package still declares `2.0.0a1`. Use the archive checksum to identify the exact beta build.
+The Windows archive and its [SHA-256 checksum](releases/v3.1.5/SHA256SUMS.txt) are in `releases/v3.1.5/`. The version identifies the distributed app, its Windows launcher and student guides. The bundled Python package still declares `2.0.0a1`. Use the archive checksum to identify the exact beta build.
 
-The source, rebuild steps and GitHub Actions workflows below target the earlier student pilots. The Windows workflow compares its rebuild with `releases/windows-study-pilot/`. It does not verify the separate 3.1.4 download.
+The source, rebuild steps and GitHub Actions workflows below target the earlier student pilots. The Windows workflow compares its rebuild with `releases/windows-study-pilot/`. It does not verify the separate 3.1.5 download.
 
 ## Build the student ZIP
 
