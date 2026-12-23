@@ -1,6 +1,24 @@
 # ExamSage V2 student guide
 
-This guide takes you from a fresh student download to a second revision session. Start with the spring example to learn how the citations work, then repeat the same steps with one of your own past papers.
+[Windows 3.1.4 public beta](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip) · [Mac pilot](#open-the-app-on-mac) · [Import a course](#import-a-past-paper-with-the-materials-needed-to-check-it) · [Troubleshooting](#troubleshooting)
+
+## Open the app on Windows
+
+1. Open the official Codex desktop app on Windows and sign in with ChatGPT. Keep Microsoft Edge installed. ExamSage uses the runtime supplied with Codex. You need an internet connection and available Codex usage for new answers. No model API key is required.
+2. [Download the Windows 3.1.4 public beta](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip). Save `ExamSage-Study-Windows.zip` and [check its SHA-256](#verify-the-windows-download). This beta is unsigned. Follow your institution’s software policy if Windows blocks it.
+3. Right-click the ZIP in File Explorer, select **Extract All** and choose a writable folder. Keep the complete folder together. You can make a desktop shortcut to `ExamSage.exe` without moving the executable.
+4. Open **`ExamSage.exe`** in the extracted folder. It opens **Study workspace** in an Edge window. If the title reads **押题宝 · 学习空间**, choose **English** at the bottom of the sidebar. In a narrow window, open the menu at the top left to see the sidebar.
+5. Choose **Import materials** to study your own files, or use **Try the spring lesson** for a two-page introduction. Reopening the same EXE brings the active window forward. Before switching from a previous version, save any unsent text and close the old window.
+
+### Verify the Windows download
+
+Open the folder containing the downloaded ZIP in File Explorer. Type `powershell` in the address bar, press Enter and run this command.
+
+```powershell
+Get-FileHash -LiteralPath '.\ExamSage-Study-Windows.zip' -Algorithm SHA256
+```
+
+Compare the entire hash with [SHA256SUMS.txt](examsage-v2/releases/v3.1.4/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If they differ, leave the file unopened and download the ZIP again from the link above.
 
 ## Open the app on Mac
 
@@ -8,16 +26,9 @@ This guide takes you from a fresh student download to a second revision session.
 2. Open **Start ExamSage.command** for English or **开始学习.command** for Chinese. The first launch needs internet access to download the verified Python runtime and libraries. It installs them in your user profile. No Homebrew, system Python or model API key is required.
 3. Keep the Terminal window open. In the browser, choose a course or open the spring example. Use **⌘+Enter** to send a question. To exit, press **Control+C** in the starter Terminal. [Mac startup instructions](examsage-v2/student_kit/MAC-START-HERE.txt)
 
-## Open the app on Windows
-
-1. Open the official Codex desktop app on Windows and sign in with your ChatGPT account. For new answers, you need internet access and available Codex usage in your plan. The student kit uses the Python runtime supplied with Codex. You do not need a model API key.
-2. Download the student ZIP and use **Extract All** in File Explorer. Pick a folder you can write to and keep all the extracted files together. [Download the Windows student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/windows-study-pilot/ExamSage-Study-Windows.zip)
-3. Double-click **Start ExamSage.bat** in that folder. If you downloaded the full repository, use the launcher with the same name at its root. The study window opens in your browser on this computer.
-4. The sidebar holds the course selector, conversations, course review and language selector. Switching to English changes the controls. It preserves the wording of imported pages, saved questions and previous answers.
-
 ## Try a question and a follow-up
 
-Choose **Try the spring lesson** on the welcome screen or **Open spring example** in the sidebar. Paste the following question. Press **⌘+Enter** on Mac or **Ctrl+Enter** on Windows to send, or click the send arrow. **Enter** starts a new line.
+Choose **Try the spring lesson** on the welcome screen or **Spring lesson** in the Windows sidebar. Paste the following question. Press **⌘+Enter** on Mac or **Ctrl+Enter** on Windows to send, or click the send arrow. **Enter** starts a new line.
 
 > What is the spring’s extension under the original load? Cite the page with the assumptions and the page with the calculation.
 
@@ -30,7 +41,7 @@ In the same conversation, ask “Keep the stiffness and assumptions from before.
 
 ## Import a past paper with the materials needed to check it
 
-Choose **Import materials**. Enter a course title and subject. For a first practice session, select a question paper, its matching answer key if you have it, and one lecture or handbook covering the topic. Each import accepts **1–24 files totalling up to 64 MiB**. The supported extensions are `.pdf`, `.pptx`, `.txt` and `.md`.
+Choose **Import materials** in the sidebar or click the paperclip beside the question box. On the welcome screen you can also select **Import my materials**. Enter **Course name** and **Subject**. Choose the files for one course together. For a first practice session, select a question paper, its matching answer key if you have it, and one lecture or handbook covering the topic. Each import accepts **1–24 files totalling up to 64 MiB**. The supported extensions are `.pdf`, `.pptx`, `.txt` and `.md`.
 
 | File you have | Material type to choose | Detail worth recording |
 | --- | --- | --- |
@@ -40,7 +51,9 @@ Choose **Import materials**. Enter a course title and subject. For a first pract
 | Lecture slides, teaching notes or a handbook | **Lecture notes** | Include pages explaining the assumptions, terminology or rule used by the question. |
 | Additional material outside these roles | **Other** | A descriptive filename will help you recognise it in a citation. |
 
-Leave uncertain years blank. Choose **Import and start studying** and check the selected course name before asking. To practise without seeing the solution immediately, send this as your first turn.
+Leave uncertain years blank. Choose **Import and start studying**. On Windows, open **Study & practice**, expand **Course files** and select a filename to check the text against the original page. If you imported a PDF or slide deck, check a second page too. To add another course, run a separate import. Use **My courses** to switch back.
+
+To practise without seeing the solution immediately, try this question.
 
 > Give me one multiple-choice question from the past paper I imported. Wait for my answer. After I reply, explain each option. Give the filename and page for the question, any official answer you find, and the handbook rule that supports the explanation.
 
@@ -75,6 +88,9 @@ To continue the original discussion instead, open the earlier conversation from 
 
 | What you see | What to do |
 | --- | --- |
+| You see the repository files or only a BAT launcher | Download the [Windows beta ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip), extract it, then open `ExamSage.exe` in that folder. |
+| You cannot see **Import materials** | Open the sidebar menu or use the paperclip next to the question box. In Chinese, the sidebar button reads **导入课件**. |
+| The import form stays open | Check the message above the submit button. Fill in both fields and verify the file types, number of files and total size. Select the corrected files and submit again. |
 | The launcher cannot find the student kit or runtime | Extract the entire ZIP, then launch from the extracted folder. On Windows, check the Codex desktop installation. On Mac, retry the first launch with internet access to GitHub and PyPI. |
 | An older study window is using the workspace | Close the older window, allow up to ten minutes for its local service to exit, then reopen the launcher for your platform. |
 | A course opens but a new answer cannot start | Check your internet connection, your ChatGPT sign-in in Codex and the account’s available Codex allowance. The model request stops if included usage cannot be verified or has been exhausted. |
@@ -90,10 +106,10 @@ For offline reading, the **Import Course Files** launcher gives you a local read
 
 ## Optional course tools inside Codex
 
-The main study window opens directly from **Start ExamSage.command** on Mac or **Start ExamSage.bat** on Windows. If you also want to ask about a course in a native Codex chat, keep the extracted kit in a permanent folder and follow these steps.
+The main study window opens directly from **Start ExamSage.command** on Mac or **ExamSage.exe** in the Windows public beta. You can skip plugin registration for normal study. If you also want to ask about a course in a native Codex chat, keep the extracted kit in a permanent folder and follow these steps.
 
 1. Run **Register Student Plugins.command** on Mac or **Register Student Plugins.bat** on Windows. In the Codex plugin directory, open **ExamSage Student**, then install and enable **ExamSage · My courses** and **ExamSage · Four subject demos**. Fully exit and reopen Codex if the tools do not appear.
 2. Use **Import Course Files.command** on Mac or **Import Course Files.bat** on Windows to add your own course through the file picker. For the demo plugin, choose among physics, mathematics, literature and history. [Demo lessons and suggested questions](examsage-v2/examples/course-packs/README.md)
 3. In a Codex chat with the course tools enabled, ask “List the courses available to me.” Choose one, then ask for a passage by filename and page. Keep the extracted folder in place because the plugin registration refers to files there.
 
-[Repository home](README.md) · [Developer and build instructions](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)
+[Repository home](README.md) · [Developer and build instructions](examsage-v2/README.md) · [Earlier Windows pilot checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)

@@ -1,23 +1,31 @@
 # ExamSage V2
 
-ExamSage V2 is a study app for Mac and Windows for students revising with their own past papers, lecture notes and answer keys. Ask a question about your course, follow up in the same conversation and open the original page behind each cited point. Answers use the Codex allowance included in your ChatGPT plan.
+Study from your own lecture notes, past papers and answer keys. Ask about a question, open the page behind each claim and save the passages you want to revisit.
 
-Say a marking scheme gives the answer to question 2(b), but you are unsure why the method works. Ask ExamSage to find the assumption in the question and the lecture passage that explains it. Read both pages in context, then save the one you want to practise recalling tomorrow.
+**[Download ExamSage Study 3.1.4 for Windows (ZIP)](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip)** · [SHA-256 checksum](examsage-v2/releases/v3.1.4/SHA256SUMS.txt) · [Student guide](README.en.md) · [Mac pilot](#start-on-mac)
 
-**[Download the Windows student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/windows-study-pilot/ExamSage-Study-Windows.zip)** · **[Download the Mac student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/macos-study-pilot/ExamSage-Study-macOS.zip)** · [Step-by-step student guide](README.en.md) · [Build and test from source](examsage-v2/README.md)
-
-## Start on Mac
-
-1. Sign in to Codex with your ChatGPT account. Use the Codex view in the ChatGPT desktop app on a supported Mac, or sign in through the official Codex CLI. Intel Mac users can use the Intel CLI build. Download the Mac student ZIP above and double-click it in Finder. The ExamSage runtime supports macOS 13 or later on both architectures. [Codex CLI setup](https://developers.openai.com/codex/cli)
-2. Double-click **Start ExamSage.command** for English or **开始学习.command** for Chinese. On first launch Terminal downloads and verifies a private Python runtime and course-reading libraries. Keep that window open while you study. Later launches reuse the installed files.
-3. Your default browser opens ExamSage. Choose **Try the spring lesson** or **Import materials**. Your courses and review history stay under your macOS user account. New answers use your available Codex allowance. [Mac startup and storage guide](examsage-v2/student_kit/MAC-START-HERE.txt)
+**Windows public beta** · The ZIP contains the general study app and sample lessons. You can import your own courses. The Mac pilot is a separate download.
 
 ## Start on Windows
 
-1. Open the official Codex desktop app and sign in with a ChatGPT account that has available Codex usage. ExamSage uses the desktop app’s Python runtime and the Codex allowance included in your plan. You do not need a model API key.
-2. Download the student ZIP above. In File Explorer, right-click it, choose **Extract All**, and open the extracted folder. Keep its contents together.
-3. Double-click **Start ExamSage.bat**. The study window opens in your browser on this computer. The English launcher opens in English. Use the language selector in the sidebar to switch to Chinese. If you downloaded the full repository, double-click **Start ExamSage.bat** at its root.
-4. Choose **Try the spring lesson** on the welcome screen. You can return to it later with **Open spring example** in the sidebar. The example is included in the download, so you can try a complete study session before importing a course.
+You need Microsoft Edge and the official Codex desktop app on Windows. Open Codex and sign in with your ChatGPT account. Model answers require internet access and available Codex usage on your plan. No API key or plugin setup is required.
+
+1. **Download the [Windows beta ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.4/ExamSage-Study-Windows.zip).** Choose `ExamSage-Study-Windows.zip`. GitHub’s **Code → Download ZIP** gives you the entire source repository.
+2. **Extract the app.** In File Explorer, right-click the ZIP, choose **Extract All** and select a folder where you can save files.
+3. **Open `ExamSage.exe`** inside the extracted folder. Look for **Study workspace**. If you see **押题宝 · 学习空间**, choose **English** at the bottom of the sidebar. You can change the language again after reopening.
+4. **Make a shortcut** if you want one-click access next time. Right-click `ExamSage.exe` and choose **Show more options → Send to → Desktop (create shortcut)**. Leave the EXE and the other files together in the extracted folder.
+
+The beta executable is unsigned. [Verify the ZIP](README.en.md#verify-the-windows-download) before opening it and follow your institution’s software policy. For 3.1.4, use `ExamSage.exe` in the extracted beta folder. The BAT shortcut at the root of the source repository opens the earlier pilot.
+
+## Import your first course
+
+1. Click **Import materials** in the sidebar, **Import my materials** on the welcome screen or the paperclip next to the question box.
+2. Fill in **Course name** and **Subject**. For example, use *Mechanics I* and *Physics*.
+3. Choose the files for one course together. Each import accepts **1–24 files, up to 64 MiB total**, in PDF, PowerPoint (`.pptx`), plain text (`.txt`) or Markdown (`.md`) format.
+4. Set each file’s role. For example, mark your slides **Lecture notes**, your exam **Past paper** and its solutions **Answer key**. Use **Mock exam** for practice papers and **Other** for supporting material. Enter the exam year when known.
+5. Select **Import and start studying**. Check the course name at the top. Open **Study & practice**, expand **Course files** and select a filename to read a source page. To ask a question, type it at the bottom and press **Ctrl+Enter**.
+
+To add another course, repeat the import with its own files. Switch between courses under **My courses**. If you have no files handy, choose **Try the spring lesson** or **Explore subjects**.
 
 ## Try a question you can check yourself
 
@@ -34,8 +42,6 @@ Now ask in the **same conversation**, “Keep those assumptions and change only 
 
 ## Study your own course
 
-Choose **Import materials** and give the course a name you will recognise tomorrow. For a first import, select a past paper, its answer key if available, and the lecture or handbook that teaches the topic. One import accepts up to **24 files and 64 MiB in total** across PDF, PPTX, TXT and Markdown. Set each file’s role and enter the exam year when you know it. Then choose **Import and start studying**.
-
 | What you want to do | A question to try |
 | --- | --- |
 | Practise before seeing the answer | “Give me one multiple-choice question from the past paper. Wait for my answer. Then explain the options and cite the question, answer key and relevant lecture page.” |
@@ -44,8 +50,21 @@ Choose **Import materials** and give the course a name you will recognise tomorr
 
 **Compare sources** shows the references for one point. **Sources for this question** collects references across the answer. A card marked **Cited in the answer** identifies a page used for that point. **Related material** is a lead you can check, such as a lecture that shares a term with an exam question. Open the original before treating it as support. A revision ranking describes the papers you supplied. Your current syllabus and examiner guidance define the scope of your exam.
 
-## What comes with the download
+## Privacy and feedback
 
-- **Four teaching examples** cover a physics calculation, a mathematical proof, a literary interpretation and a historical source. The study window opens the spring example directly. The four-subject collection is also available through the optional local Codex demo plugin. [Example materials and source credits](examsage-v2/examples/course-packs/README.md)
-- **A local student workspace** keeps imported courses, conversations and review progress under your computer’s user account. Sending a question passes the question, relevant context and retrieved excerpts to ChatGPT through Codex. Source quotations retain their original language when you switch the interface language. [Your account and files](README.en.md#your-account-and-files) · [Troubleshooting](README.en.md#troubleshooting)
-- **Source code and release checks** let you build the student ZIP yourself. The Windows workflow rebuilds it, compares its contents with the published kit and tests the study flow under Python 3.11 and 3.12. [Developer guide](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)
+Courses, chats and review progress are stored under your computer account. On Windows the folder is `%LOCALAPPDATA%\ExamSage\student-workspaces`. People sharing a Windows login share this workspace. When you ask for an answer, Codex sends your question, relevant conversation context and retrieved excerpts to ChatGPT. Only import materials you have permission to use this way.
+
+If you [report a problem](https://github.com/LucasGuoyl/ExamSageV2/issues), include the kit version, your operating system and the steps to reproduce it using an example. Leave out personal details, course files, chat history and account information.
+
+## Start on Mac
+
+1. Sign in to Codex with your ChatGPT account. Use the Codex view in the ChatGPT desktop app on a supported Mac, or sign in through the official Codex CLI. Intel Mac users can use the Intel CLI build. [Download the Mac student ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/macos-study-pilot/ExamSage-Study-macOS.zip) and double-click it in Finder. The ExamSage runtime supports macOS 13 or later on both architectures. [Codex CLI setup](https://developers.openai.com/codex/cli)
+2. Double-click **Start ExamSage.command** for English or **开始学习.command** for Chinese. On first launch Terminal downloads and verifies a private Python runtime and course-reading libraries. Keep that window open while you study. Later launches reuse the installed files.
+3. Your default browser opens ExamSage. Choose **Try the spring lesson** or **Import materials**. Your courses and review history stay under your macOS user account. New answers use your available Codex allowance. [Mac startup and storage guide](examsage-v2/student_kit/MAC-START-HERE.txt)
+
+## More help
+
+- [Student guide](README.en.md) · [Troubleshooting](README.en.md#troubleshooting) · [Example materials and credits](examsage-v2/examples/course-packs/README.md)
+- [Developer guide](examsage-v2/README.md) · [Windows pilot checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac pilot checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)
+
+The 3.1.4 public beta is a separately packaged Windows build. The existing source build and CI checks still target the earlier pilots. Use the versioned ZIP above for the beta.

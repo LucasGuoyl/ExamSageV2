@@ -1,6 +1,12 @@
 # ExamSage V2 development guide
 
-This directory contains the course importer, evidence retrieval tools, conversation host and browser study window. To start studying immediately, extract the Mac or Windows student kit and open **Start ExamSage.command** or **Start ExamSage.bat**. Both use the student’s ChatGPT sign-in through Codex. [Download the Windows student kit](releases/windows-study-pilot/ExamSage-Study-Windows.zip?raw=1) · [Download the Mac student kit](releases/macos-study-pilot/ExamSage-Study-macOS.zip?raw=1) · [Student guide](../README.en.md)
+This directory contains the course importer, evidence retrieval tools, conversation host and browser study window. Students can [download the Windows 3.1.4 public beta](releases/v3.1.4/ExamSage-Study-Windows.zip?raw=1) and open `ExamSage.exe` after extracting it. The [Mac pilot](releases/macos-study-pilot/ExamSage-Study-macOS.zip?raw=1) opens with `Start ExamSage.command`. See the [student guide](../README.en.md) for setup and course import.
+
+## Windows public beta 3.1.4
+
+The frozen Windows archive and its [SHA-256 checksum](releases/v3.1.4/SHA256SUMS.txt) are in `releases/v3.1.4/`. The version identifies the distributed app, its Windows launcher and student guides. The bundled Python package still declares `2.0.0a1`. Use the archive checksum to identify the exact beta build.
+
+The source, rebuild steps and GitHub Actions workflows below target the earlier student pilots. The Windows workflow compares its rebuild with `releases/windows-study-pilot/`. It does not verify the separate 3.1.4 download.
 
 ## Build the student ZIP
 
@@ -20,7 +26,7 @@ The release workflow records the expected SHA-256 for the distributed archive. I
 - [Application modules](src/examsage/) cover import, search, source-linked multi-turn answers, original-page reading, review progress and local course tools. The student browser interface lives in [web/studio](src/examsage/web/studio/).
 - The [student entry point](student_kit/kit.py), [course-study skill](plugin/skills/course-study/SKILL.md) and [builder](tools/build_student_kit.py) make up the downloadable kit. The source and kit both include the local KaTeX renderer with its [licence and provenance](src/examsage/web/vendor/katex/).
 - The [tests](tests/) generate small course materials for regression checks. Some additional integration tests require the maintainer’s licensed course snapshots. The public [demo packs](examples/course-packs/README.md) provide four shareable examples.
-- The archives in `releases/windows-student-pilot-1` and `releases/windows-student-pilot-2` are inputs for compatibility tests against earlier student kits. The current kit is in `releases/windows-study-pilot`.
+- The archives in `releases/windows-student-pilot-1` and `releases/windows-student-pilot-2` are inputs for compatibility tests against earlier student kits. The Windows source build targets `releases/windows-study-pilot`.
 
 ## Run the Windows student checks
 
