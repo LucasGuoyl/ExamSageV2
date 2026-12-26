@@ -50,7 +50,9 @@ class ChatRunner:
                     'message': '连接检查失败；未启用其他计费方式。', 'generation_verified': False}
             return self.status()
 
-    def submit(self, course_store, scope, session_id, text, request_id, scope_guard=None, course_id=None):
+    def submit(self, course_store, scope, session_id, text, request_id, scope_guard=None, course_id=None, *, slide_png=None):
+        if slide_png is not None and (scope.cutoff or scope.strict_history):
+            raise ChatConflict('历史回测不能附加当前投影片。')
         with self.lock:
             if self.closed:
                 raise ChatConflict('服务正在关闭，请稍后重新打开。')
@@ -64,13 +66,13 @@ class ChatRunner:
             cancel = threading.Event()
             self.active[rid] = cancel
             self.phases[rid] = 'connecting'
-            worker = threading.Thread(target=self._work, args=(course_store, scope.model_copy(deep=True), run, cancel, scope_guard, course_id),
+            worker = threading.Thread(target=self._work, args=(course_store, scope.model_copy(deep=True), run, cancel, scope_guard, course_id, slide_png),
                                       name='examsage-chat', daemon=True)
             self.workers[rid] = worker
             worker.start()
             return run
 
-    def _work(self, course_store, scope, run, cancel, scope_guard, course_id):
+    def _work(self, course_store, scope, run, cancel, scope_guard, course_id, slide_png):
         rid = run['id']
         tools = None
         def guard():
@@ -91,6 +93,8 @@ class ChatRunner:
             previous = last_answer.get('selected_paper') if len(history)>1 and history[-2]['role']=='assistant' else None
             selected = selected_paper_request(run['question'], previous)
             expected = outlook_request(run['question'], last_answer.get('exam_outlook'))
+            if slide_png is not None and (selected or expected):
+                raise RuntimeFailure('image_scope', '选卷或回测请单独提问。本次未发送图片。')
             if selected and expected:
                 raise RuntimeFailure('invalid_paper_selection', '按所选原卷查小问和预测复习主题请分别提问。')
             if expected:
@@ -143,7 +147,8 @@ class ChatRunner:
             if source_only:
                 raw = selected_source_reply(selected_result)
             else:
-                raw = self.runtime.generate(context, specs, call, cancel, phase, before_send=guard)
+                image_args = {'slide_png':slide_png} if slide_png is not None else {}
+                raw = self.runtime.generate(context, specs, call, cancel, phase, before_send=guard, **image_args)
                 if selected and not delivered:
                     raise RuntimeFailure('evidence_not_checked','本轮未读取选定的小问证据，请重试。')
             guard()
@@ -162,7 +167,8 @@ class ChatRunner:
         except RuntimeFailure as exc:
             self.store.fail_run(scope, rid, exc.code, str(exc), diagnostics={
                 'trace': tools.trace if tools is not None else [], 'failure': exc.details})
-            if exc.code in {'startup_denied', 'connection_closed', 'chatgpt_login_required', 'usage_limit', 'usage_unknown', 'not_installed'}:
+            if exc.code in {'startup_denied', 'connection_closed', 'chatgpt_login_required', 'usage_limit',
+                            'usage_unknown', 'account_unavailable', 'usage_unavailable', 'not_installed'}:
                 with self.lock:
                     self.connection = {'status': 'unavailable', 'code': exc.code,
                                        'message': str(exc), 'generation_verified': False}

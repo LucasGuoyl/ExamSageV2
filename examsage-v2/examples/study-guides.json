@@ -1,0 +1,290 @@
+{
+  "physics": {
+    "title": [
+      "弹性范围内的弹簧",
+      "A spring in its linear range"
+    ],
+    "question": [
+      "把外力从 10 N 加到 20 N，伸长量会怎样变？有什么前提？",
+      "Double the tensile force from 10 N to 20 N. How does the extension change, and under what conditions?"
+    ],
+    "steps": [
+      {
+        "file": "lesson.txt",
+        "page": 1,
+        "anchor": [
+          "理想线性弹簧",
+          "static equilibrium"
+        ],
+        "label": [
+          "确定模型",
+          "Choose the model"
+        ],
+        "body": [
+          "题设给出 k = 200 N/m。只考虑线性弹性范围内的静力平衡，先选沿拉力方向为正。",
+          "Use k = 200 N/m and take positive extension along the tensile force. The spring must be in static equilibrium and within its linear range."
+        ],
+        "criterion": [
+          "说清平衡和线性两个前提",
+          "State equilibrium and linearity"
+        ]
+      },
+      {
+        "file": "lesson.txt",
+        "page": 2,
+        "anchor": [
+          "F+Fs=0",
+          "F+Fs=0"
+        ],
+        "label": [
+          "列平衡方程",
+          "Balance the forces"
+        ],
+        "body": [
+          "回复力与伸长方向相反，Fs = −kx。由 F + Fs = 0 得 x = F/k。初始伸长量为 10/200 = 0.05 m。",
+          "The restoring force is Fs = −kx. Set F + Fs = 0 to obtain x = F/k. Initially x = 10/200 = 0.05 m."
+        ],
+        "criterion": [
+          "写出回复力方向和原伸长量",
+          "Show the force direction and initial extension"
+        ]
+      },
+      {
+        "file": "lesson.txt",
+        "page": 2,
+        "anchor": [
+          "N/(N/m)=m",
+          "N/(N/m)=m"
+        ],
+        "label": [
+          "代入与自检",
+          "Check the result"
+        ],
+        "body": [
+          "20/200 = 0.10 m，伸长量加倍。N 除以 N/m 得 m。若拉力随时间变化，需要另外分析运动。",
+          "The new extension is 20/200 = 0.10 m, twice the original. N divided by N/m gives m. A dynamic load requires a different analysis."
+        ],
+        "criterion": [
+          "算出新伸长量并核对单位",
+          "Calculate the new extension and check units"
+        ]
+      }
+    ]
+  },
+  "mathematics": {
+    "title": [
+      "用归纳法求和",
+      "Summation by induction"
+    ],
+    "question": [
+      "如何证明前 n 个正整数的和等于 n(n+1)/2？用 n = 20 自检。",
+      "Prove the formula n(n+1)/2 for the sum of the first n positive integers. Check n = 20."
+    ],
+    "steps": [
+      {
+        "file": "lesson.txt",
+        "page": 1,
+        "anchor": [
+          "正整数 n",
+          "positive integer n"
+        ],
+        "label": [
+          "定义命题",
+          "State the claim"
+        ],
+        "body": [
+          "对正整数 n，令 Sₙ = 1 + 2 + … + n。目标是证明 Sₙ = n(n+1)/2。",
+          "For positive integer n, define Sₙ = 1 + 2 + … + n. The claim is Sₙ = n(n+1)/2."
+        ],
+        "criterion": [
+          "给出命题和定义域",
+          "Define the claim and its domain"
+        ]
+      },
+      {
+        "file": "lesson.txt",
+        "page": 1,
+        "anchor": [
+          "两边都是1",
+          "both sides equal 1"
+        ],
+        "label": [
+          "从基例到假设",
+          "Base and hypothesis"
+        ],
+        "body": [
+          "n = 1 时两边都等于 1。再假设对某个任意的正整数 k，有 Sₖ = k(k+1)/2。",
+          "At n = 1 both sides equal 1. Assume Sₖ = k(k+1)/2 for an arbitrary positive integer k."
+        ],
+        "criterion": [
+          "验证基例并写出归纳假设",
+          "Check the base case and state the hypothesis"
+        ]
+      },
+      {
+        "file": "lesson.txt",
+        "page": 2,
+        "anchor": [
+          "(k+1)(k+2)/2",
+          "(k+1)(k+2)/2"
+        ],
+        "label": [
+          "推出下一项",
+          "Advance one step"
+        ],
+        "body": [
+          "Sₖ₊₁ = Sₖ + (k+1) = (k+1)(k+2)/2。归纳法给出结论。代入 20 得 20×21/2 = 210，代入只用来检查。",
+          "Sₖ₊₁ = Sₖ + (k+1) = (k+1)(k+2)/2. Induction proves the claim. Substitution gives 20×21/2 = 210 as a check."
+        ],
+        "criterion": [
+          "明确用到归纳假设并完成推导",
+          "Use the hypothesis and complete the argument"
+        ]
+      }
+    ]
+  },
+  "literature": {
+    "title": [
+      "《窗》里的两种读法",
+      "Two readings of The Window"
+    ],
+    "question": [
+      "钥匙放在门外意味着什么？用两处诗句支持一种解读，再指出一处反证。",
+      "What might the key outside the door imply? Support one reading with two details and identify a complication."
+    ],
+    "steps": [
+      {
+        "file": "lesson.txt",
+        "page": 1,
+        "anchor": [
+          "空椅照成一封未寄的信",
+          "the empty chair becomes an unsent letter"
+        ],
+        "label": [
+          "读出意象",
+          "Examine the image"
+        ],
+        "body": [
+          "灯光把空椅写成未寄的信。一个空位与一次未完成的交流叠在一起，可以读出说话人仍在等候。",
+          "The empty chair becomes an unsent letter. An absence and an unfinished exchange coincide, suggesting that the speaker may still be waiting."
+        ],
+        "criterion": [
+          "从一个原文意象提出可讨论的解读",
+          "Start with a textual image and a debatable reading"
+        ]
+      },
+      {
+        "file": "lesson.txt",
+        "page": 1,
+        "anchor": [
+          "钥匙放回门外",
+          "the key back outside"
+        ],
+        "label": [
+          "对照动作",
+          "Connect the action"
+        ],
+        "body": [
+          "把钥匙放回门外，既可理解为给他人留门，也可以读成自己选择离开。两种理解都会把归属感变得不稳定。",
+          "Returning the key outside might leave a way in for someone else or signal a decision to leave. Both readings make belonging uncertain."
+        ],
+        "criterion": [
+          "用另一处细节说明推理过程",
+          "Connect another detail to the inference"
+        ]
+      },
+      {
+        "file": "lesson.txt",
+        "page": 2,
+        "anchor": [
+          "开窗",
+          "The open window"
+        ],
+        "label": [
+          "寻找反证",
+          "Consider counterevidence"
+        ],
+        "body": [
+          "如果认为说话人要彻底隔绝外界，仍然开着的窗就是反证。诗中保留了联系的可能，这使离开的解读需要限定。",
+          "The open window complicates a claim of complete isolation. Contact remains possible, which qualifies the departure reading."
+        ],
+        "criterion": [
+          "承认反例，避免把解读当成唯一意图",
+          "Qualify the reading in light of counterevidence"
+        ]
+      }
+    ]
+  },
+  "history": {
+    "title": [
+      "主张与事实的距离",
+      "A claim and its historical limits"
+    ],
+    "question": [
+      "这份节选能证明当时人人享有平等待遇吗？说明能推出什么、缺什么。",
+      "Does this excerpt establish that everyone was treated equally at the time? Explain what it supports and what is missing."
+    ],
+    "steps": [
+      {
+        "file": "declaration-excerpt.txt",
+        "page": 1,
+        "anchor": [
+          "all men are created equal",
+          "all men are created equal"
+        ],
+        "label": [
+          "辨认文本主张",
+          "Identify the claim"
+        ],
+        "body": [
+          "1776 年《独立宣言》的节选表达了平等主张。我们可以直接引用这句话来说明文件的立场。",
+          "The excerpt from the 1776 Declaration of Independence expresses an equality claim. The quoted words support a statement about the document’s position."
+        ],
+        "criterion": [
+          "准确定位年份和原句",
+          "Locate the date and wording"
+        ]
+      },
+      {
+        "file": "lesson.txt",
+        "page": 1,
+        "anchor": [
+          "本地节选页码",
+          "Page numbers refer to the local excerpt"
+        ],
+        "label": [
+          "核对版本",
+          "Check provenance"
+        ],
+        "body": [
+          "这里读的是档案转录的本地节选。第 1 页指当前节选的页码，引用时还应说明版本和出处。",
+          "The source is a local excerpt from an archival transcription. Page 1 refers to this excerpt. Identify the edition and provenance when citing it."
+        ],
+        "criterion": [
+          "分清节选与档案原件的页码",
+          "Distinguish local and archival pagination"
+        ]
+      },
+      {
+        "file": "lesson.txt",
+        "page": 2,
+        "anchor": [
+          "需要其他类型的资料",
+          "requires other sources"
+        ],
+        "label": [
+          "界定证据边界",
+          "Limit the inference"
+        ],
+        "body": [
+          "单凭文件的主张无法证明实际待遇。检验这个问题还需要同时代的实施记录或当事人的叙述，并比较来源的覆盖范围。",
+          "A declared principle cannot establish people’s actual treatment. Seek contemporary records of implementation or testimony and assess whom each source represents."
+        ],
+        "criterion": [
+          "提出能检验实际处境的另一类史料",
+          "Propose another source that tests lived conditions"
+        ]
+      }
+    ]
+  }
+}

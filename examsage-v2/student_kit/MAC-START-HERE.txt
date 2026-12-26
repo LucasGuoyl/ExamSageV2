@@ -1,4 +1,4 @@
-ExamSage for Mac
+ExamSage 3.1.5 for Mac · Student guide
 
 1. Sign in to Codex with your ChatGPT account on this Mac. ExamSage uses the
    Codex allowance included in your plan. No model API key is required.
@@ -6,22 +6,35 @@ ExamSage for Mac
    or use the official Codex CLI and choose Sign in with ChatGPT.
    On Intel Macs, use the Mac Intel CLI build if the desktop app is unavailable.
    CLI installation: https://developers.openai.com/codex/cli
-2. Download the Mac student ZIP, double-click to extract it in Finder and keep
-   the extracted files together in a writable folder.
-3. Double-click Start ExamSage.command for English, or 开始学习.command for Chinese.
-   Terminal shows startup progress and your default browser opens the study
-   window. Keep Terminal open while studying. Press Control-C there to stop.
+2. Extract the ZIP in Finder. Look for the purple owl on ExamSage.app.
+   You can move the app to Applications. To use the optional .command launchers,
+   keep them in the same folder as the app.
+3. Double-click ExamSage.app for English. Wait for your default browser to open.
+   The first download may take several minutes. To see progress or diagnose
+   startup, use Start ExamSage.command for English or 开始学习.command for Chinese.
+   When starting from Terminal, keep it open and press Control-C there to stop.
 4. Choose Try the spring lesson. Ask "What is the spring extension at 10 N?
    Give the assumptions and cite both pages." Page 1 gives 200 N/m and the load;
    page 2 gives 0.05 m. Ask again with 20 N and check 0.10 m on page 2.
+   Use ⌘+Enter or the up arrow to send. Enter inserts a line break.
 5. Use Import materials for your own PDF, PPTX, TXT or Markdown files.
+   Choose up to 24 files from the same course, totalling at most 64 MiB.
+   Set the file role and the exam year when known. Only use files you
+   have permission to share with your ChatGPT account.
    Open Compare sources beside an answer, select the original page and choose
-   Add to course review. Reopen the same course tomorrow to review it.
+   Add to course review. Tomorrow, open the same course and Course review.
+   Recall the material first, then use Reveal source page to check it.
+   Choose Practise again or Mark as learned. File and printed page numbers
+   may differ. Check the actual page, especially equations and diagrams.
+
+This kit contains physics, mathematics, literature and history examples.
+Private insurance and university course files are excluded.
+For instructions in Chinese, open MAC-START-HERE-zh.txt.
 
 First launch and storage
 
 The ExamSage runtime supports Apple silicon and Intel on macOS 13 or later.
-The ChatGPT desktop app requires macOS 14 or later.
+Check the ChatGPT desktop requirements for your Mac.
 Desktop requirements: https://help.openai.com/en/articles/9275200
 On first launch the kit downloads its own CPython runtime from Astral's
 python-build-standalone GitHub release and the pinned course libraries from
@@ -38,12 +51,13 @@ ChatGPT. Original pages and earlier study records can be revisited locally.
 
 For a native Codex chat, run Register Student Plugins.command from the extracted
 folder, then install the personal-course and four-subject demo plugins from the
-ExamSage Student marketplace in Codex. Keep the extracted folder in place.
+ExamSage Student marketplace in Codex. The optional plugin copy stays under
+~/Library/Application Support/ExamSage/plugin-kits.
 Import Course Files.command opens the optional file picker. The main browser
 window also imports files directly.
 
-The launchers are shell scripts, distributed without Apple signing or
+The app and command launchers are distributed without Apple signing or
 notarisation. If your Mac asks you to confirm opening a downloaded file,
 check its source. On a managed Mac, follow your organisation's software policy.
 
-Student guide: https://github.com/LucasGuoyl/ExamSageV2/blob/main/README.en.md
+Project guide at https://github.com/LucasGuoyl/ExamSageV2/blob/main/README.en.md

@@ -2,7 +2,7 @@
 
 # ExamSage V2 student guide
 
-[Windows 3.1.5 public beta](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip) · [Mac pilot](#open-the-app-on-mac) · [Import a course](#import-a-past-paper-with-the-materials-needed-to-check-it) · [Troubleshooting](#troubleshooting)
+[Windows 3.1.5 public beta](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip) · [Mac 3.1.5 public beta](#open-the-app-on-mac) · [Import a course](#import-a-past-paper-with-the-materials-needed-to-check-it) · [Troubleshooting](#troubleshooting)
 
 ## Open the app on Windows
 
@@ -24,9 +24,9 @@ Compare the entire hash with [SHA256SUMS.txt](examsage-v2/releases/v3.1.5/SHA256
 
 ## Open the app on Mac
 
-1. Sign in through the Codex view in the ChatGPT desktop app, or install the official Codex CLI and choose **Sign in with ChatGPT**. The CLI is also an option on Intel Macs. Download and extract the student ZIP in Finder. Both architectures use the same ExamSage ZIP and require macOS 13 or later. The ChatGPT desktop app requires macOS 14 or later. [Download the Mac student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/macos-study-pilot/ExamSage-Study-macOS.zip) · [Desktop requirements](https://help.openai.com/en/articles/9275200) · [Codex CLI setup](https://developers.openai.com/codex/cli)
-2. Open **Start ExamSage.command** for English or **开始学习.command** for Chinese. The first launch needs internet access to download the verified Python runtime and libraries. It installs them in your user profile. No Homebrew, system Python or model API key is required.
-3. Keep the Terminal window open. In the browser, choose a course or open the spring example. Use **⌘+Enter** to send a question. To exit, press **Control+C** in the starter Terminal. [Mac startup instructions](examsage-v2/student_kit/MAC-START-HERE.txt)
+1. Sign in through the Codex view in the ChatGPT desktop app, or install the official Codex CLI and choose **Sign in with ChatGPT**. The CLI is also an option on Intel Macs. Save the ZIP in Downloads. Both architectures use the same ExamSage ZIP and require macOS 13 or later. [Download the Mac student kit](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-macOS.zip) · [Desktop requirements](https://help.openai.com/en/articles/9275200) · [Codex CLI setup](https://developers.openai.com/codex/cli)
+2. In Terminal, run `shasum -a 256 ~/Downloads/ExamSage-Study-macOS.zip` and compare the result with the Mac line in [SHA256SUMS.txt](examsage-v2/releases/v3.1.5/SHA256SUMS.txt). Extract the ZIP and open **ExamSage.app** with the purple owl. You can move the app to Applications. This beta is unsigned and unnotarized. If your Mac blocks it, check the source and follow your device policy.
+3. Allow several minutes for the first download of Python and the course libraries. Your default browser opens the study window. Choose the spring lesson or import a course and use **⌘+Enter** to send. To see setup progress, run **Start ExamSage.command** for English or **开始学习.command** for Chinese alongside the app. Only these launchers need a Terminal window. Keep it open while studying and press **Control+C** there to stop. [Mac startup instructions](examsage-v2/student_kit/MAC-START-HERE.txt)
 
 ## Try a question and a follow-up
 
@@ -108,10 +108,10 @@ For offline reading, the **Import Course Files** launcher gives you a local read
 
 ## Optional course tools inside Codex
 
-The main study window opens directly from **Start ExamSage.command** on Mac or **ExamSage.exe** in the Windows public beta. You can skip plugin registration for normal study. If you also want to ask about a course in a native Codex chat, keep the extracted kit in a permanent folder and follow these steps.
+The main study window opens directly from **ExamSage.app** on Mac or **ExamSage.exe** in the Windows public beta. You can skip plugin registration for normal study. If you also want to ask about a course in a native Codex chat, keep the extracted kit in a permanent folder and follow these steps.
 
 1. Run **Register Student Plugins.command** on Mac or **Register Student Plugins.bat** on Windows. In the Codex plugin directory, open **ExamSage Student**, then install and enable **ExamSage · My courses** and **ExamSage · Four subject demos**. Fully exit and reopen Codex if the tools do not appear.
 2. Use **Import Course Files.command** on Mac or **Import Course Files.bat** on Windows to add your own course through the file picker. For the demo plugin, choose among physics, mathematics, literature and history. [Demo lessons and suggested questions](examsage-v2/examples/course-packs/README.md)
 3. In a Codex chat with the course tools enabled, ask “List the courses available to me.” Choose one, then ask for a passage by filename and page. Keep the extracted folder in place because the plugin registration refers to files there.
 
-[Repository home](README.md) · [Developer and build instructions](examsage-v2/README.md) · [Earlier Windows pilot checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)
+[Repository home](README.md) · [Developer and build instructions](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)

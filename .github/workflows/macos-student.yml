@@ -1,8 +1,8 @@
-name: Mac student release
+name: Mac general edition
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/general-*']
   pull_request:
 
 permissions:
@@ -10,12 +10,12 @@ permissions:
 
 jobs:
   recipient:
-    name: Student kit on ${{ matrix.chip }}
+    name: Mac student app on ${{ matrix.chip }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             chip: Apple silicon
             arch: arm64
           - runner: macos-15-intel
@@ -28,38 +28,31 @@ jobs:
         working-directory: examsage-v2
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Install test dependencies
+      - name: Check processor and install test dependencies
         run: |
           test "$(uname -m)" = "${{ matrix.arch }}"
           python -m pip install -e '.[dev]'
           npm install --prefix "$RUNNER_TEMP/examsage-browser" --no-save --ignore-scripts playwright-core@1.62.1
-      - name: Rebuild and verify shipped Mac files and executable permissions
+      - name: Rebuild the general releases and verify both manifests
+        run: python -m pytest tests/test_general_release.py tests/test_study_branding.py
+      - name: Extract the newest Mac ZIP and validate the Finder bundle
         run: |
-          python tools/build_student_kit.py --platform macos dist/rebuilt-mac.zip
-          python - <<'PY'
-          from zipfile import ZipFile
-          import hashlib, json
-          with ZipFile('releases/macos-study-pilot/ExamSage-Study-macOS.zip') as shipped, ZipFile('dist/rebuilt-mac.zip') as rebuilt:
-              names = set(shipped.namelist())
-              manifest = json.loads(shipped.read('kit-files.json'))
-              assert names == set(rebuilt.namelist()) == set(manifest) | {'kit-files.json'}
-              assert len(names) == len(shipped.infolist()) == len(rebuilt.infolist())
-              for name in names:
-                  data = shipped.read(name)
-                  assert data == rebuilt.read(name), name
-                  assert shipped.getinfo(name).external_attr == rebuilt.getinfo(name).external_attr, name
-                  if name in manifest:
-                      assert hashlib.sha256(data).hexdigest() == manifest[name], name
-          PY
-          mkdir -p "$RUNNER_TEMP/ExamSage 学生"
-          /usr/bin/unzip -q releases/macos-study-pilot/ExamSage-Study-macOS.zip -d "$RUNNER_TEMP/ExamSage 学生"
-      - name: Launch as a new Mac student and reopen an imported course
+          kit="$RUNNER_TEMP/ExamSage 学生"
+          python tools/verify_download.py macOS "$kit"
+          app="$kit/ExamSage.app/Contents"
+          /usr/bin/plutil -lint "$app/Info.plist"
+          test -x "$app/MacOS/ExamSage"
+          /usr/bin/sips -s format png "$app/Resources/ExamSage.icns" --out "$RUNNER_TEMP/owl.png"
+          test -s "$RUNNER_TEMP/owl.png"
+      - name: Start the app executable, import a course and reopen from both commands
         run: python tests/macos_recipient_smoke.py "$RUNNER_TEMP/ExamSage 学生"
       - name: Exercise the shipped browser UI with a simulated Codex connection
-        run: NODE_PATH="$RUNNER_TEMP/examsage-browser/node_modules" node tests/run_studio_language_check.cjs "$(command -v python)" "$RUNNER_TEMP/ExamSage 学生"
+        run: NODE_PATH="$RUNNER_TEMP/examsage-browser/node_modules" node tests/run_studio_language_check.cjs "$(command -v python)" "$RUNNER_TEMP/ExamSage 学生/ExamSage.app/Contents/Resources/kit"
       - name: Course sources, privacy, review and Mac runtime regression
         run: >-
           python -m pytest tests/test_macos_distribution.py tests/test_mac_runtime.py

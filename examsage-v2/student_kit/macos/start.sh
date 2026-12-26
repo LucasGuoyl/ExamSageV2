@@ -62,5 +62,12 @@ except OSError as exc:
     /bin/rm -rf "$stage"
     trap - EXIT HUP INT TERM
 fi
+# Only the optional plugin commands need a writable kit directory.
+case "${1:-}" in
+    prepare|register)
+        kit=$("$runtime/bin/python3.12" -I -B -X utf8 "$kit/macos/plugin_copy.py" "$kit" \
+            "$HOME/Library/Application Support/ExamSage/plugin-kits")
+        ;;
+esac
 exec /usr/bin/env -i HOME="$HOME" PATH="${PATH:-/usr/bin:/bin}:/opt/homebrew/bin:/usr/local/bin" \
     TMPDIR="${TMPDIR:-/tmp}" LANG=en_US.UTF-8 "$runtime/bin/python3.12" -I -B -X utf8 "$kit/kit.py" "$@"

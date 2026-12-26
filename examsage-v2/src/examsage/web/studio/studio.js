@@ -57,27 +57,71 @@ function button(label, cls, action, symbol) {
   return b;
 }
 const mark = () => {
-  const b = el('span', 'hero-mark');
-  b.setAttribute('aria-hidden', 'true');
-  b.append(el('i'), el('i'), el('i'));
+  const b = el('img', 'hero-mark');
+  b.src = '/examsage.png';
+  b.alt = '';
   return b;
 };
 const entry = location.hash.slice(1);
-if (entry) {
-  sessionStorage.setItem('studio-entry', entry);
-  history.replaceState(null, '', location.pathname);
+if (location.pathname === '/desktop/') {
+  const title = document.title;
+  document.title = 'ExamSage · ' + location.port;
+  setTimeout(() => { document.title = title; }, 4000);
 }
-const capability = entry || sessionStorage.getItem('studio-entry') || '';
+let capability = entry;
+const transferKey = 'studio-language-drafts';
+let canTransfer = true;
+try {
+  if (entry) {
+    sessionStorage.setItem('studio-entry', entry);
+    sessionStorage.removeItem(transferKey);
+  } else {
+    capability = sessionStorage.getItem('studio-entry') || '';
+  }
+} catch {
+  canTransfer = false;
+}
+if (entry) history.replaceState(null, '', location.pathname);
 $('language').value = studyLanguage;
 if (navigator.platform.startsWith('Mac')) {
   $('shortcut').textContent = studyLanguage === 'en' ? '⌘ + Enter to send' : '⌘ + Enter 发送';
 }
 $('language').onchange = () => {
-  if (state && $('question').value) {
-    sessionStorage.setItem('studio-language-draft', JSON.stringify([draftKey(), $('question').value]));
+  const lang = $('language').value;
+  if (!state || pending || !recovery.hidden || !canTransfer) {
+    $('language').value = studyLanguage;
+    if (!canTransfer) feedback(ui('无法保存草稿，已留在本页。请先复制文字。'));
+    return;
   }
-  location.assign($('language').value === 'en' ? '/en/' : '/zh/');
+  noteDraft();
+  try {
+    // Only transfer on explicit navigation, within this tab. A failed write
+    // must leave the student on the original page with every draft intact.
+    if (drafts.size) sessionStorage.setItem(transferKey, JSON.stringify([...drafts]));
+    else sessionStorage.removeItem(transferKey);
+  } catch {
+    $('language').value = studyLanguage;
+    feedback(ui('无法保存草稿，已留在本页。请先复制文字。'));
+    return;
+  }
+  location.assign(lang === 'en' ? '/en/' : '/zh/');
 };
+function takeTransferredDrafts() {
+  if (entry || !canTransfer) return;
+  try {
+    const stored = sessionStorage.getItem(transferKey);
+    if (!stored) return;
+    sessionStorage.removeItem(transferKey);
+    const rows = JSON.parse(stored);
+    if (!Array.isArray(rows)) return;
+    for (const row of rows) {
+      if (Array.isArray(row) && row.length === 2 && typeof row[0] === 'string'
+          && typeof row[1] === 'string') drafts.set(row[0], row[1]);
+    }
+  } catch {
+    feedback(ui('未能恢复草稿，请核对输入内容。'));
+  }
+}
 let state = null,
   pending = false,
   pollTimer,
@@ -90,15 +134,25 @@ const drafts = new Map();
 let activePoint = null,
   readerPreference = null,
   selectedAnchor = null;
-const draftKey = () => JSON.stringify([state?.course_id, state?.session_id]);
+const draftKey = (s = state) => JSON.stringify([s?.course_id, s?.session_id, s?.draft_scope]);
 const slim = () => matchMedia('(max-width:740px)').matches;
 function feedback(message = '') {
   const n = $('notice');
   n.textContent = message;
   n.hidden = !message;
 }
+const recovery = el('div', 'connection-recovery');
+const reconnectButton = button(ui('重新连接'), '', reconnect);
+const recoveryText = el('span');
+recovery.append(recoveryText, reconnectButton);
+recovery.setAttribute('role', 'status');
+recovery.hidden = true;
+$('notice').after(recovery);
+let uncertainSend = null;
+let retryTimer, retryCount = 0;
+
 async function api(action, fields = {}) {
-  const r = await fetch('/api/studio', {
+  const options = {
     method: 'POST',
     cache: 'no-store',
     headers: {
@@ -113,8 +167,18 @@ async function api(action, fields = {}) {
       session_id: state?.session_id,
       ...fields
     })
-  });
-  const data = await r.json();
+  };
+  if (['state', 'heartbeat', 'poll'].includes(action)) options.signal = AbortSignal.timeout(12000);
+  let r, data;
+  try {
+    r = await fetch('/api/studio', options);
+    data = await r.json();
+  } catch (cause) {
+    if (!(cause instanceof TypeError) && cause.name !== 'TimeoutError' && !(r?.ok && cause instanceof SyntaxError)) throw cause;
+    const error = new Error(ui('无法连接本机学习服务。'));
+    error.code = 'studio_offline';
+    throw error;
+  }
   if (!r.ok) {
     const e = new Error(serviceError(data.error, data.code) || ui('请求失败，请重试。'));
     e.status = r.status;
@@ -124,14 +188,58 @@ async function api(action, fields = {}) {
   return data;
 }
 async function report(error) {
+  if (error.code === 'studio_offline') {
+    feedback();
+    recovery.hidden = false;
+    clearTimeout(pollTimer);
+    recoveryText.textContent = retryCount < 4
+      ? ui('正在重新连接。草稿已保留，问题不会自动重发。')
+      : ui('连接仍未恢复。请复制草稿，再从桌面打开押题宝。');
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(reconnect, Math.min(15000, 1200 * 2 ** Math.min(4, retryCount++)));
+    controls();
+    return;
+  }
   feedback(error.message || ui('连接中断，请重新打开学习窗口。'));
   if (error.status === 409) {
     try {
       await refresh(await api('state'));
       feedback(ui('对话已同步，请核对课程后重试。'));
-    } catch {
-      feedback(ui('无法同步，请重新打开学习窗口。'));
+    } catch (syncError) {
+      if (syncError.code === 'studio_offline') await report(syncError);
+      else feedback(ui('无法同步，请重新打开学习窗口。'));
     }
+  }
+}
+async function reconnect() {
+  if (recovery.hidden || pending || reconnectButton.disabled) return;
+  clearTimeout(retryTimer);
+  reconnectButton.disabled = true;
+  try {
+    const next = await api('state');
+    const sent = uncertainSend;
+    // A lost acknowledgement can mean the host already started the turn.
+    if (sent && next.course_id === sent.course && (!sent.session || next.session_id === sent.session)
+        && next.messages.slice(sent.count).some(m => m.role === 'user' && m.content === sent.text)) {
+      const box = $('question');
+      if (box.value.trim() === sent.text) box.value = '';
+      if (sent.session !== next.session_id) {
+        // The first send assigns a session. Its follow-up belongs to that session.
+        drafts.set(draftKey(next), box.value);
+        box.value = '';
+      }
+      noteDraft();
+      resizeText();
+    }
+    uncertainSend = null;
+    retryCount = 0;
+    recovery.hidden = true;
+    await refresh(next);
+  } catch (e) {
+    await report(e);
+  } finally {
+    reconnectButton.disabled = false;
+    controls();
   }
 }
 function nav(open) {
@@ -151,35 +259,61 @@ function resizeText() {
   q.style.height = 'auto';
   q.style.height = Math.min(q.scrollHeight, 140) + 'px';
 }
+const studyPathView = typeof makeStudyPath === 'function' && $('openStudy') && $('examples')
+  ? makeStudyPath() : null;
 function controls() {
   const busy = !!state?.run_id,
-    locked = pending || busy,
+    locked = pending || busy || !recovery.hidden,
     course = !!state?.course_id;
+  $('language').disabled = pending || !recovery.hidden || !state;
   $('courses').disabled = locked || !state?.courses.length;
   $('newChat').disabled = locked || !course;
   $('addCourse').disabled = $('attach').disabled = locked || !state;
   document.querySelectorAll('.session,.welcome button').forEach(b => b.disabled = locked);
   $('openReview').disabled = locked || !course;
   $('sample').disabled = locked || !state;
+  if (studyPathView) studyPathView.controls(locked, state?.study_paths);
+  else for (const id of ['openStudy', 'examples']) {
+    const entry = $(id);
+    if (entry) {
+      entry.disabled = true;
+      entry.title = ui('请从新版学习窗口打开。');
+    }
+  }
   $('question').readOnly = pending;
   $('question').disabled = !course;
   $('question').placeholder = course ? ui('问一个课程问题…') : ui('先选择或导入一门课程…');
   const send = $('send');
-  send.disabled = pending || !busy && (!course || !$('question').value.trim());
+  send.disabled = pending || !recovery.hidden || !busy && (!course || !$('question').value.trim());
   send.replaceChildren(icon(busy ? 'stop' : 'up'));
   send.title = busy ? ui('停止回答') : ui('发送问题');
   send.setAttribute('aria-label', send.title);
 }
 function noteDraft() {
-  drafts.set(draftKey(), $('question').value);
+  if ($('question').value) drafts.set(draftKey(), $('question').value);
+  else drafts.delete(draftKey());
 }
 function showCurrentNav() {
   const current = state.courses.find(c => c.slug === state.course_id);
-  $('courseName').textContent = current?.name || ui('课程问答');
+  const names = new Map();
+  for (const c of state.courses) {
+    if (!names.has(c.name)) names.set(c.name, []);
+    names.get(c.name).push(c.slug);
+  }
+  // Stable, short identifiers for two personal imports with the same title.
+  const label = c => {
+    const matches = names.get(c.name);
+    if (matches.length === 1) return c.name;
+    let size = 5;
+    while (size < c.slug.length && matches.some(slug =>
+      slug !== c.slug && slug.slice(-size) === c.slug.slice(-size))) size++;
+    return '#' + c.slug.slice(-size) + ' · ' + c.name;
+  };
+  $('courseName').textContent = current ? label(current) : ui('课程问答');
   const list = $('courses');
   list.replaceChildren();
   if (!current) list.append(new Option(state.courses.length ? ui('选择课程') : ui('暂无课程'), '', true, true));
-  state.courses.forEach(c => list.add(new Option(c.name, c.slug, false, c.slug === state.course_id)));
+  state.courses.forEach(c => list.add(new Option(label(c), c.slug, false, c.slug === state.course_id)));
   const sessions = $('sessions');
   sessions.replaceChildren();
   for (const s of state.sessions) {
@@ -237,6 +371,18 @@ function rich(parent, value) {
     trust: false
   });
 }
+function appendStudyQuestion(prompt) {
+  const q=$('question');
+  if (pending || q.disabled || q.readOnly) return;
+  const value=(q.value?q.value+'\n':'')+prompt;
+  if(value.length>4000) {
+    feedback(ui('草稿超过 4,000 字，原文已保留。'));
+    return;
+  }
+  q.value=value;
+  q.dispatchEvent(new Event('input'));
+  q.focus();q.setSelectionRange(value.length,value.length);
+}
 function welcome() {
   const has = !!state.course_id,
     w = el('div', 'welcome'),
@@ -245,16 +391,15 @@ function welcome() {
   if (!has) {
     options.append(button(ui('试用弹簧课件'), 'primary', () => change('example'), 'book'), button(ui('导入我的课件'), 'suggest', openImport, 'upload'));
   } else {
-    const spring = ['物理示例 · 线性弹簧', 'Physics example · Linear spring'].includes(state.courses.find(c => c.slug === state.course_id)?.name);
+    const spring = state.example_subject === 'physics';
     const prompts = spring ? [ui('拉力为 10 N 时，弹簧伸长多少？'), ui('胡克定律有哪些适用条件？')] : [ui('解释课件中的一个核心概念'), ui('用课件里的例子带我做一道题')];
     for (const q of prompts) options.append(button(q, 'suggest', () => {
-      $('question').value = q;
-      noteDraft();
-      resizeText();
-      controls();
-      $('question').focus();
+      appendStudyQuestion(q);
     }, 'arrow'));
   }
+  if (studyPathView && state.study_paths) options.append(has ?
+    button(ui('知识与考前练习'), 'suggest', studyPathView.open, 'spark') :
+    button(ui('打开学科示例'), 'suggest', studyPathView.examples, 'stack'));
   w.append(options);
   return w;
 }
@@ -269,11 +414,39 @@ function inlineQuote(ref, data) {
   (ref.point?.node || ref.article).append(block);
 }
 function locateQuote(area) {
-  const hit = area.querySelector('mark');
-  if (hit && area.clientHeight > 0) {
-    const delta = hit.getBoundingClientRect().top - area.getBoundingClientRect().top;
-    if (delta < 0 || delta > area.clientHeight * 0.65) area.scrollTop = Math.max(0, area.scrollTop + delta - area.clientHeight * 0.3);
+  const paper = area.querySelector('.paper');
+  const hit = paper?.querySelector('mark');
+  if (hit && paper.clientHeight > 0) {
+    const rect = hit.getBoundingClientRect();
+    const delta = rect.top - paper.getBoundingClientRect().top;
+    if (delta < 0 || delta + rect.height > paper.clientHeight) {
+      const margin = Math.max(0, Math.min(paper.clientHeight * 0.3, paper.clientHeight - rect.height));
+      paper.scrollTop = Math.max(0, paper.scrollTop + delta - margin);
+    }
   }
+}
+const genericSourceNote = 'Semantic content not independently reviewed.';
+function extractionWarning(note) {
+  if (note === 'little_or_no_native_text') {
+    return ui('部分资料可提取的文字很少，请对照原页核查表格、图示和公式。');
+  }
+  if (typeof note === 'string' && /^image_inventory_failed:[a-zA-Z_]\w*$/.test(note)) {
+    return ui('部分图片未能建立索引，请打开原页核查。');
+  }
+  return null;
+}
+function appendSourceNotes(parent, lines) {
+  if (!Array.isArray(lines) || !lines.length) return;
+  const notes = el('aside', 'source-notes');
+  notes.append(el('strong', '', ui('来源注记与限制')));
+  const prefix = '学习注记（尚未经独立学术核查）：';
+  for (const line of lines) {
+    if (typeof line !== 'string') continue;
+    const wording = line === genericSourceNote ? ui('课件解析内容尚未经过独立学术核查。')
+      : line.startsWith(prefix) ? ui(prefix) + line.slice(prefix.length) : extractionWarning(line) || ui(line);
+    notes.append(el('p', '', wording));
+  }
+  parent.append(notes);
 }
 function paintPage(data) {
   const area = $('readerBody'),
@@ -281,12 +454,26 @@ function paintPage(data) {
     tile = el('span', 'doc-icon'),
     meta = el('div');
   tile.append(icon('doc'));
-  meta.append(el('strong', '', data.filename), el('small', '', data.page !== data.cited_page ? ui('正在浏览相邻页') : selection.item?.relationship === 'related' ? ui('关联资料原页') : ui('本段引用原页')));
+  const exam=selection.study?.year?[
+    ui('真题原文'),selection.study.year,selection.study.question_number?'Q'+selection.study.question_number:'',
+    data.highlight?'':ui('仅定位到页')
+  ].filter(Boolean).join(' · '):'';
+  const sourceLabel=data.page!==data.cited_page?ui('正在浏览相邻页'):exam||(selection.study?
+    ui('资料原文'):selection.item?.relationship==='related'?ui('关联资料原页'):ui('本段引用原页'));
+  const filename = el('strong', '', data.filename);
+  filename.title = data.filename;
+  meta.append(filename, el('small', '', sourceLabel));
   doc.append(tile, meta);
   const paper = el('article', 'paper'),
     bar = el('div', 'paper-bar');
-  bar.append(el('span', '', ui('第 ') + data.page + ui(' 页')), el('span', '', imageMode && data.png ? ui('原图') : ui('原文')));
+  const fileType=/\.pdf$/i.test(data.filename)?'PDF · ':'';
+  const pageLabel = fileType + ui('第 ') + data.page + ui(' 页');
+  paper.tabIndex = 0;
+  paper.setAttribute('role', 'region');
+  paper.setAttribute('aria-label', data.filename + ' · ' + pageLabel);
+  bar.append(el('span', '', pageLabel), el('span', '', imageMode && data.png ? ui('原图') : ui('原文')));
   paper.append(bar);
+  appendSourceNotes(paper,data.limitations);
   if (imageMode && data.png) {
     const img = el('img', 'page-image');
     img.src = 'data:image/png;base64,' + data.png;
@@ -296,8 +483,24 @@ function paintPage(data) {
     const text = el('div', 'page-text'),
       raw = data.text || '',
       quote = data.highlight || '',
-      i = quote ? raw.indexOf(quote) : -1;
-    if (i >= 0) text.append(raw.slice(0, i), el('mark', '', quote), raw.slice(i + quote.length));else text.textContent = raw || ui('这一页没有可提取的文字。');
+      anchored = data.highlight_start_utf16,
+      index = anchored === undefined ? raw.indexOf(quote) : anchored,
+      spans = data.highlight_spans_utf16 || [[index,index + quote.length]];
+    let cursor=0, count=0;
+    const normalized = str => str.trim().replace(/\s+/gu,' ');
+    for (const [start,end] of spans) {
+      if (!quote || !Number.isSafeInteger(start) || !Number.isSafeInteger(end)
+          || start < cursor || end <= start || end > raw.length
+          || normalized(raw.slice(start,end)) !== normalized(quote)) continue;
+      text.append(raw.slice(cursor,start),el('mark','',raw.slice(start,end)));
+      cursor=end;
+      count++;
+    }
+    if (count) {
+      text.append(raw.slice(cursor));
+      if (count>1) meta.querySelector('small').append(studyLanguage==='en'
+        ? ' · '+count+' matches on this page' : ' · 本页有 '+count+' 处相同表述');
+    } else text.textContent = raw || ui('这一页没有可提取的文字。');
     paper.append(text);
     if (imageMode && data.image_reason) paper.append(el('p', 'notes', ui('原图暂时无法显示，已保留本页原文。')));
   }
@@ -315,7 +518,7 @@ function paintPage(data) {
   if (data.page !== data.cited_page) actions.append(button(ui('返回引用页'), 'quiet', () => openPage(selection, {
     page: data.cited_page
   })));
-  if (selection) actions.append(button(ui('定位到回答'), 'quiet', () => {
+  if (selection) actions.append(button(selection.study ? ui('回到知识点') : ui('定位到回答'), 'quiet', () => {
     const target = selectedAnchor?.isConnected ? selectedAnchor : activePoint?.action || selection.trigger;
     if (slim()) reader(false);
     target?.scrollIntoView({
@@ -332,16 +535,17 @@ function paintPage(data) {
     }) : selectPoint(activePoint, {
       focusBoard: true
     }), 'left');
+    back.title = ui('返回出处对照');
     area.replaceChildren(back, doc, paper, actions);
   } else {
     area.replaceChildren(doc, paper, actions);
   }
   area.scrollTop = 0;
-  locateQuote(area);
   $('readerFoot').hidden = false;
   $('pageCount').textContent = ui('第 ') + data.page + ' / ' + data.pages + ui(' 页');
   $('prev').disabled = !data.can_previous;
   $('next').disabled = !data.can_next;
+  locateQuote(area);
 }
 async function openPage(ref, {
   page,
@@ -370,7 +574,7 @@ async function openPage(ref, {
     reader(true, slim());
   }
   try {
-    const lookup = ref.item ? {
+    const lookup = ref.study ? {action:'study_page', ref:ref.study} : ref.item ? {
       action: 'linked_page',
       run_id: ref.point.run,
       paragraph_index: ref.point.index,
@@ -389,13 +593,19 @@ async function openPage(ref, {
       image
     });
     if (seq !== readSequence) return;
-    if (ref.item && data.highlight) {
+    if (ref.item && data.highlight && data.highlight_start_utf16 == null && !data.highlight_spans_utf16) {
+      // Find the whole citation before cropping. Short previews can recur elsewhere on a page.
       const preview = previewQuote(ref.item, ref.point);
-      if (preview && data.highlight.includes(preview)) data.highlight = preview;
+      const fullStart = data.text.indexOf(data.highlight);
+      const previewOffset = data.highlight.indexOf(preview);
+      if (preview && fullStart >= 0 && previewOffset >= 0) {
+        data.highlight_start_utf16 = fullStart + previewOffset;
+        data.highlight = preview;
+      }
     }
     pageData = data;
     paintPage(data);
-    if (data.page === data.cited_page && ref.item?.relationship !== 'related') inlineQuote(ref, data);
+    if (!ref.study && data.page === data.cited_page && ref.item?.relationship !== 'related') inlineQuote(ref, data);
   } catch (e) {
     if (seq === readSequence) {
       emptyReader(ui('未能打开课件'), e.message);
@@ -856,7 +1066,8 @@ function answerBlock(msg, question) {
   const details = el('details', 'notes');
   details.append(el('summary', '', ui('回答说明')));
   for (const n of a.limitations || []) {
-    if (Object.hasOwn(diagnostics, n)) details.append(el('p', '', diagnostics[n]));else article.append(el('p', 'academic-note', n));
+    if (Object.hasOwn(diagnostics, n)) details.append(el('p', '', diagnostics[n]));
+    else article.append(el('p', 'academic-note', extractionWarning(n) || n));
   }
   if (details.childElementCount > 1) article.append(details);
   return {
@@ -866,6 +1077,7 @@ function answerBlock(msg, question) {
   };
 }
 function transcript() {
+  studyPathView?.reset();
   clearSource();
   const flow = $('flow');
   flow.replaceChildren();
@@ -884,6 +1096,9 @@ function transcript() {
       const row = el('div', 'question');
       row.append(el('div', 'bubble', msg.content));
       flow.append(row);
+      if (state.interrupted && msg === state.messages.at(-1)) {
+        flow.append(el('p', 'academic-note', ui('服务已恢复。上一题的回答中断了，请核对问题后再发送。')));
+      }
       latest = null;
     } else if (msg.role === 'assistant') {
       const answer = answerBlock(msg, question);
@@ -896,11 +1111,12 @@ function transcript() {
 }
 function schedulePoll() {
   clearTimeout(pollTimer);
-  if (state?.run_id) pollTimer = setTimeout(poll, 1100);
+  if (recovery.hidden && state?.run_id) pollTimer = setTimeout(poll, 1100);
 }
 async function refresh(next) {
+  if (!state) takeTransferredDrafts();
   const oldKey = draftKey(),
-    newKey = JSON.stringify([next.course_id, next.session_id]);
+    newKey = draftKey(next);
   if (state && oldKey !== newKey) noteDraft();
   if (oldKey !== newKey && $('reviewDialog').open) $('reviewDialog').close();
   state = next;
@@ -920,13 +1136,21 @@ async function refresh(next) {
   c.scrollTop = c.scrollHeight;
 }
 async function change(action, fields = {}) {
-  if (pending || !state) return false;
+  if (pending || !state || !recovery.hidden) return false;
   pending = true;
   controls();
   feedback();
   try {
-    const next = await api(action, fields);
-    if (action === 'send') {
+    let next;
+    try {
+      next = await api(action, fields);
+    } catch (e) {
+      if (action === 'send' && e.code === 'studio_offline') {
+        uncertainSend = {course:state.course_id, session:state.session_id, count:state.messages.length, text:fields.question};
+      }
+      throw e;
+    }
+    if (action === 'send' && $('question').value.trim() === fields.question) {
       drafts.delete(draftKey());
       $('question').value = '';
       resizeText();
@@ -1250,9 +1474,13 @@ $('closeReader').onclick = () => {
   reader(false, true);
 };
 $('sample').onclick = () => change('example');
-$('courses').onchange = e => change('course', {
-  id: e.target.value
-});
+$('courses').onchange = async e => {
+  const id = e.target.value;
+  // A rejected switch must never make the next question look as if it
+  // belongs to a different course. A 409 can also replace the active state.
+  $('courses').value = state?.course_id || '';
+  if (!await change('course', {id})) $('courses').value = state?.course_id || '';
+};
 $('newChat').onclick = async () => {
   if (await change('session', {
     id: null
@@ -1291,7 +1519,7 @@ $('cancelImport').onclick = () => $('importDialog').close();
 $('files').onchange = fileRows;
 $('importForm').onsubmit = submitImport;
 document.addEventListener('keydown', e => {
-  if (e.isComposing || $('importDialog').open || $('reviewDialog').open) return;
+  if (e.isComposing || $('exampleDialog')?.open || $('importDialog').open || $('reviewDialog').open) return;
   if (e.key === 'Escape') {
     if ($('app').classList.contains('nav-open')) {
       nav(false);
@@ -1300,10 +1528,12 @@ document.addEventListener('keydown', e => {
   }
   if (e.altKey && e.key.toLowerCase() === 'r') {
     e.preventDefault();
+    nav(false);
     reader(true, true);
   }
   if (e.altKey && e.key.toLowerCase() === 'q') {
     e.preventDefault();
+    nav(false);
     if (slim()) reader(false);
     $('question').focus();
   }
@@ -1311,23 +1541,32 @@ document.addEventListener('keydown', e => {
 const narrow = matchMedia('(max-width:740px)');
 narrow.addEventListener('change', () => reader(!narrow.matches));
 reader(!slim());
+controls();
 (async () => {
   try {
     await refresh(await api('state'));
-    const savedDraft = sessionStorage.getItem('studio-language-draft');
-    sessionStorage.removeItem('studio-language-draft');
-    if (savedDraft) {
-      const [key, text] = JSON.parse(savedDraft);
-      if (key === draftKey() && typeof text === 'string') {
-        $('question').value = text;
-        noteDraft();
-        resizeText();
-        controls();
-      }
-    }
-    setInterval(() => api('heartbeat').catch(() => {}), 45000);
   } catch (e) {
     await report(e);
-    emptyReader(ui('等待连接'), ui('请从学生包里的「开始学习」打开。'));
+    emptyReader(ui('等待连接'), ui('请打开解压后的学生包。Windows 双击 ExamSage.exe，Mac 双击「开始学习.command」。'));
   }
 })();
+async function checkConnection() {
+  if (pending || document.hidden) return;
+  if (!recovery.hidden) return reconnect();
+  try {
+    const before = state;
+    const heartbeat = await api('heartbeat');
+    if (before && before === state && !pending && before.revision !== heartbeat.revision) {
+      const next = await api('state');
+      if (before === state && !pending && recovery.hidden) await refresh(next);
+    }
+  } catch (e) {
+    await report(e);
+  }
+}
+document.addEventListener('visibilitychange', checkConnection);
+window.addEventListener('online', checkConnection);
+setInterval(() => {
+  if (!document.hidden) return checkConnection();
+  if (recovery.hidden) api('heartbeat').catch(() => {});
+}, 45000);

@@ -29,6 +29,7 @@ from .student_workspace import local_workspace, recipient_workspace_root
 from .study_reader import read_citation
 from .study_review import list_reviews, review_page, save_review
 from .study_links import answer_sources, linked_page, paragraph_sources
+from .study_topics import study, study_page
 from .study_window import StudyDesk
 
 
@@ -90,6 +91,12 @@ def _history(messages):
 
 
 class Studio:
+    def asset(self, path):
+        return _asset(path)
+
+    def extra_action(self, action, args):
+        return NotImplemented
+
     def __init__(self, desk):
         self.desk = desk
         self.position = checked_child(desk.folder, 'last-study.json')
@@ -135,10 +142,23 @@ class Studio:
 
     def _state(self):
         desk = self.desk
-        return {'course_id':desk.course_id, 'session_id':desk.session_id,
+        messages = _history(desk.messages())
+        interrupted = False
+        if not desk.run_id and messages and messages[-1]['role'] == 'user':
+            last = desk.runner.get_run(desk._current(), messages[-1]['run_id'])
+            interrupted = (last.get('error') or {}).get('code') == 'interrupted'
+        # Course slugs and empty session IDs can recur after an import or a
+        # workspace switch. Never hand a draft to a different reader or snapshot.
+        draft_scope = None
+        if desk.course_id:
+            identity = [os.path.normcase(str(desk.folder.resolve())),
+                        desk.binding.scope.model_dump(mode='json')]
+            draft_scope = sha256(json.dumps(identity).encode()).hexdigest()
+        return {'course_id':desk.course_id, 'session_id':desk.session_id, 'draft_scope':draft_scope,
                 'run_id':desk.run_id, 'revision':self.revision,
+                'study_paths':True, 'example_subject':getattr(desk,'example_subject',None),
                 'courses':[{k:c[k] for k in ('slug','name')} for c in desk.courses()],
-                'sessions':desk.sessions(), 'messages':_history(desk.messages())}
+                'sessions':desk.sessions(), 'messages':messages, 'interrupted':interrupted}
 
     def request(self, args):
         if not isinstance(args, dict) or not isinstance(args.get('action'), str):
@@ -147,7 +167,7 @@ class Studio:
         with self.lock:
             self.last_seen = time.monotonic()
             if action == 'heartbeat':
-                return {'ok':True}
+                return {'ok':True, 'revision':self.revision}
             self._scope()
             if action == 'state':
                 return self._state()
@@ -156,6 +176,11 @@ class Studio:
                     or 'course_id' not in args or args['course_id'] != desk.course_id
                     or 'session_id' not in args or args['session_id'] != desk.session_id):
                 raise StaleView('学习窗口已变化，请刷新后继续。')
+            custom = self.extra_action(action, args)
+            if custom is not NotImplemented:
+                return custom
+            if action in ('study_path','study_solution','study_outlook'):
+                return study(desk,action,args)
             if action == 'answer_sources':
                 return answer_sources(desk,args.get('run_id'))
             if action == 'paragraph_sources':
@@ -164,9 +189,11 @@ class Studio:
                 return list_reviews(desk)
             if action == 'review_save':
                 return save_review(desk, args)
-            if action in ('review_page', 'linked_page', 'citation'):
+            if action in ('review_page', 'linked_page', 'citation', 'study_page'):
                 image = args.get('image') is True
-                if action == 'review_page':
+                if action == 'study_page':
+                    result = study_page(desk,args.get('ref'),args.get('page'),image=image)
+                elif action == 'review_page':
                     result = review_page(desk, args.get('document_id'), args.get('page'), image=image)
                 elif action == 'linked_page':
                     result = linked_page(desk,args.get('run_id'),args.get('paragraph_index'),args.get('key'),
@@ -201,7 +228,7 @@ class Studio:
                     raise ValueError('所选课程不可用。')
                 desk.select(course_id)
             elif action == 'example':
-                desk.select(desk.spring_example(args.get('language', 'zh')))
+                desk.select(desk.example(args.get('subject','physics'), args.get('language','zh')))
             elif action == 'session':
                 session_id = args.get('id')
                 if not desk.course_id or 'id' not in args or (session_id is not None and
@@ -235,9 +262,13 @@ def local_browser(headers, authority, capability):
 
 def _asset(path):
     files = {'/':('studio/index.html','text/html; charset=utf-8'),
+             '/desktop/':('studio/index.html','text/html; charset=utf-8'),
              '/en/':('studio/index.html','text/html; charset=utf-8'),
              '/zh/':('studio/index.html','text/html; charset=utf-8'),
              '/studio-locale.js':('studio/studio-locale.js','text/javascript'),
+             '/studio-topics.js':('studio/studio-topics.js','text/javascript'),
+             '/studio-topics.css':('studio/studio-topics.css','text/css'),
+             '/examsage.png':('studio/examsage.png','image/png'),
              '/studio.css':('studio/studio.css','text/css'),
              '/studio.js':('studio/studio.js','text/javascript'),
              '/vendor/katex/katex.min.js':('vendor/katex/katex.min.js','text/javascript'),
@@ -263,21 +294,36 @@ def _studio_version():
         version.update(sha256(manifest.read_bytes()).digest())
     for source in ('study_host.py','study_reader.py','study_links.py','study_review.py','learning_state.py',
                    'chat_runner.py','chat_service.py',
+                   'study_examples.py','study_topics.py','exam_preparation.py','exam_outlook.py',
+                   'web/studio/studio-topics.js','web/studio/studio-topics.css',
+                   'web/studio/examsage.png',
                    'web/studio/index.html','web/studio/studio.css','web/studio/studio.js','web/studio/studio-locale.js'):
-        version.update(sha256((WEB.parent/source).read_bytes()).digest())
+        try:
+            digest = sha256((WEB.parent/source).read_bytes()).digest()
+        except FileNotFoundError:
+            if source not in ('web/studio/studio-topics.js', 'web/studio/studio-topics.css'):
+                raise
+            # The base chat can start without the elective study-path view.
+            digest = sha256(b'absent\0' + source.encode()).digest()
+        version.update(digest)
     return version.hexdigest()
 
 
 class StudioHTTP(ThreadingHTTPServer):
     daemon_threads = False
 
-    def __init__(self, studio):
+    def __init__(self, studio, *, listener=None):
         self.studio = studio
         self.capability = secrets.token_urlsafe(32)
         self.instance = secrets.token_hex(16)
         self.version = _studio_version()
         self.intake = threading.BoundedSemaphore(2)
-        super().__init__(('127.0.0.1', 0), StudioHandler)
+        super().__init__(('127.0.0.1', 0), StudioHandler, bind_and_activate=listener is None)
+        if listener is not None:
+            self.socket.close()
+            self.socket = listener
+            self.server_address = listener.getsockname()
+            self.server_name, self.server_port = self.server_address
         self.authority = '127.0.0.1:' + str(self.server_port)
 
     def server_bind(self):
@@ -294,6 +340,7 @@ class StudioHTTP(ThreadingHTTPServer):
 class StudioHandler(BaseHTTPRequestHandler):
     server_version = 'ExamSage'
     sys_version = ''
+    protocol_version = 'HTTP/1.1'
 
     def log_message(self, format, *args):
         pass  # Never log questions, paths or request headers.
@@ -303,6 +350,9 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', mime)
         self.send_header('Content-Length', str(len(body)))
+        if status >= 400 or self.close_connection:
+            # Rejected requests may still have unread body bytes.
+            self.send_header('Connection', 'close')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
@@ -312,36 +362,74 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.end_headers()
         try:
             self.wfile.write(body)
+            if not self.close_connection:
+                # Reuse the socket for answer polling, but do not delay shutdown
+                # for the full import read timeout when an idle window closes.
+                self.connection.settimeout(2.5)
         except (ConnectionError, TimeoutError):
-            pass
+            self.close_connection = True
 
     def do_GET(self):
+        if self.headers.get_all('Transfer-Encoding') or self.headers.get_all('Content-Length') not in (None, ['0']):
+            return self.reply(400, {'error':'请求格式无效。'})
         if self.headers.get_all('Host') != [self.server.authority]:
             return self.reply(403, {'error':'此地址不可用。'})
         if self.path == '/instance':
             return self.reply(200, {'instance':self.server.instance, 'version':self.server.version})
-        asset = _asset(self.path)
+        asset = self.server.studio.asset(self.path) if self.server.studio else _asset(self.path)
         if asset:
             mime, body = asset
             return self.reply(200, body, mime)
         self.reply(404, {'error':'找不到此页面。'})
 
+    def reject_post(self, status, message, *, checked_size=None):
+        """Finish a local error response without a TCP reset from an unread POST."""
+        self.reply(status, {'error': message})
+        if checked_size is None:
+            sizes = self.headers.get_all('Content-Length') or []
+            if (self.headers.get_all('Transfer-Encoding') or len(sizes) != 1
+                    or not re.fullmatch(r'[0-9]{1,5}', sizes[0])):
+                return
+            remaining = int(sizes[0])
+            if not 0 < remaining <= 64 * 1024:
+                return
+            wait = 0.1
+        else:
+            # Only a local, validated request that found both intake slots busy.
+            remaining, wait = checked_size, 1.0
+        # Do not parse the rejected bytes. Each read1 uses at most one receive,
+        # with an overall deadline even for slow or incomplete uploads.
+        until = time.monotonic() + wait
+        try:
+            while remaining:
+                timeout = until - time.monotonic()
+                if timeout <= 0:
+                    break
+                self.connection.settimeout(timeout)
+                data = self.rfile.read1(min(remaining, 64 * 1024))
+                if not data:
+                    break
+                remaining -= len(data)
+        except OSError:
+            pass  # Response sent, and Connection: close was already set.
+
     def do_POST(self):
+        self.connection.settimeout(15)
         if self.path != '/api/studio':
-            return self.reply(404, {'error':'找不到此操作。'})
+            return self.reject_post(404, '找不到此操作。')
         if not local_browser(self.headers, self.server.authority, self.server.capability):
-            return self.reply(403, {'error':'请从学生包中的「开始学习」打开学习窗口。'})
+            return self.reject_post(403, '请从学生包中的「开始学习」打开学习窗口。')
         if (self.headers.get_content_type() != 'application/json' or
                 self.headers.get_all('Transfer-Encoding') or len(self.headers.get_all('Content-Length') or []) != 1):
-            return self.reply(400, {'error':'请求格式无效。'})
+            return self.reject_post(400, '请求格式无效。')
         try:
             count = int(self.headers['Content-Length'])
         except ValueError:
             count = 0
         if not 0 < count <= MAX_JSON:
-            return self.reply(413, {'error':'单次导入课件上限为 64 MiB。'})
+            return self.reject_post(413, '单次导入课件上限为 64 MiB。')
         if not self.server.intake.acquire(blocking=False):
-            return self.reply(429, {'error':'其他操作进行中，请稍后重试。'})
+            return self.reject_post(429, '其他操作进行中，请稍后重试。', checked_size=count)
         try:
             raw = self.rfile.read(count)
             if len(raw) != count:
@@ -412,6 +500,32 @@ def _reopen(marker, launch, language='zh'):
     return True
 
 
+def _serve_until_idle(server):
+    previous = resumed = time.monotonic()
+    while True:
+        now = time.monotonic()
+        # A sleeping laptop cannot run the server loop or deliver the browser heartbeat.
+        if now - previous > IDLE_SECONDS:
+            resumed = now
+        if now - max(server.studio.last_seen, resumed) >= IDLE_SECONDS:
+            return
+        previous = now
+        server.handle_request()
+
+
+def _publish_instance(marker, server):
+    record = {'port':server.server_port, 'instance':server.instance, 'capability':server.capability,
+              'version':server.version}
+    temp = marker.with_name('studio-' + secrets.token_hex(12) + '.tmp')
+    try:
+        with os.fdopen(os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600),
+                       'w', encoding='utf-8') as f:
+            json.dump(record, f)
+        temp.replace(marker)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 def open_studio(*, workspace=None, launch=None, language='zh'):
     """Open the current student's isolated studio, reusing a running instance when available."""
     if workspace is None:
@@ -427,22 +541,13 @@ def open_studio(*, workspace=None, launch=None, language='zh'):
             raise StudentServerBusy(f'The study workspace is already open. Return to the existing window, or close it and reopen {_english_launcher()} when its local service exits.') from None
         raise
     with closing(desk), StudioHTTP(Studio(desk)) as server:
-        record = {'port':server.server_port, 'instance':server.instance, 'capability':server.capability,
-                  'version':server.version}
-        # The OS account owns this directory. Do not store or print model credentials.
-        temp = marker.with_name('studio-' + secrets.token_hex(12) + '.tmp')
+        _publish_instance(marker, server)
         try:
-            with os.fdopen(os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600),
-                           'w', encoding='utf-8') as f:
-                json.dump(record, f)
-            temp.replace(marker)
             launch('http://' + server.authority + ('/en/' if language == 'en' else '/') + '#' + server.capability)
             server.timeout = 1
             try:
-                while time.monotonic() - server.studio.last_seen < IDLE_SECONDS:
-                    server.handle_request()
+                _serve_until_idle(server)
             except KeyboardInterrupt:
                 pass
         finally:
-            temp.unlink(missing_ok=True)
             marker.unlink(missing_ok=True)

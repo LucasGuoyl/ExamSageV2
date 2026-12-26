@@ -158,13 +158,33 @@ class ChatStore:
         with self._connect() as db:
             self._session(db, scope, session_id)
             rows = db.execute('SELECT * FROM chat_messages WHERE session_id=? ORDER BY id', (session_id,)).fetchall()
-            result = []
-            for row in rows:
-                message = {key: row[key] for key in ('role', 'content', 'created_at', 'run_id')}
-                if row['answer'] is not None:
-                    message['answer'] = json.loads(row['answer'])
-                result.append(message)
-            return result
+            return self._decode_messages(rows)
+
+    @classmethod
+    def completed_turn(cls, path: Path, scope: Scope, session_id: str, run_id: str) -> list:
+        """Read just one completed pair. Never initialize or reopen a course runner."""
+        with closing(sqlite3.connect(sqlite_readonly_uri(path), uri=True, timeout=1)) as db:
+            db.row_factory = sqlite3.Row
+            rows = db.execute(
+                """SELECT m.* FROM chat_messages m
+                   JOIN chat_runs r ON r.id=m.run_id AND m.session_id=r.session_id
+                   JOIN chat_sessions s ON r.session_id=s.id
+                   WHERE s.scope_key=? AND s.id=? AND r.id=? AND r.status='completed'
+                   ORDER BY m.id LIMIT 3""", (cls._scope_key(scope), session_id, run_id)
+            ).fetchall()
+        if [row['role'] for row in rows] != ['user', 'assistant']:
+            return []
+        return cls._decode_messages(rows)
+
+    @staticmethod
+    def _decode_messages(rows):
+        result = []
+        for row in rows:
+            message = {key: row[key] for key in ('role', 'content', 'created_at', 'run_id')}
+            if row['answer'] is not None:
+                message['answer'] = json.loads(row['answer'])
+            result.append(message)
+        return result
 
     def begin_run(self, scope: Scope, session_id: str, text: str, client_request_id: str) -> dict:
         text = self._text(text, 'Message', 4000)

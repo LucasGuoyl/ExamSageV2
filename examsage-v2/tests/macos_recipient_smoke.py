@@ -30,7 +30,7 @@ def request(record, action, state=None, **fields):
 
 
 def check_finder_launcher(kit, home, env):
-    launcher = kit/'Start ExamSage.command'
+    launcher = kit/'ExamSage.app/Contents/MacOS/ExamSage'
     process = subprocess.Popen([launcher], env=env, cwd=home)
     try:
         deadline = time.monotonic() + 360
@@ -53,7 +53,10 @@ def check_finder_launcher(kit, home, env):
                                 'data':base64.b64encode(b'Hooke spring stiffness is 200 N/m.').decode()}])
         imported = state['course_id']
         # A warm launch must reopen the same instance, preserving the newly selected course.
-        subprocess.run([kit/'开始学习.command'], env=env, cwd=home, check=True, timeout=30)
+        for command in ('Start ExamSage.command', '开始学习.command'):
+            subprocess.run([kit/command], env=env, cwd=home, check=True, timeout=30)
+            assert json.loads(marker.read_bytes())['instance'] == record['instance']
+            assert request(record, 'state')['course_id'] == imported
         assert json.loads(marker.read_bytes())['instance'] == record['instance']
         assert request(record, 'state')['course_id'] == imported
         return imported
@@ -71,7 +74,7 @@ def main():
     assert sys.platform == 'darwin'
     kit = Path(sys.argv[1]).resolve()
     with TemporaryDirectory(prefix='student home ') as temp:
-        home = Path(temp)
+        home = Path(temp).resolve()
         env = {'HOME':str(home), 'PATH':'/usr/bin:/bin:/usr/sbin:/sbin',
                'TMPDIR':str(home), 'LANG':'en_US.UTF-8'}
         course = check_finder_launcher(kit, home, env)
@@ -79,11 +82,16 @@ def main():
         subprocess.run([installed, '-I', '-c',
                         'import platform,sys,tkinter; assert platform.machine()==sys.argv[1] and sys.version_info[:2]==(3,12)',
                         platform.machine()], env=env, check=True)
-        subprocess.run([kit/'macos/start.sh','prepare','--language','en'], cwd=home, env=env, check=True)
-        personal = kit/'marketplace/examsage-student-courses'
+        root = kit/'ExamSage.app/Contents/Resources/kit'
+        result = subprocess.check_output([root/'macos/start.sh','prepare','--language','en'],
+                                         cwd=home, env=env).decode('utf8').strip()
+        marketplace = Path(result)
+        assert marketplace.is_relative_to(home/'Library/Application Support/ExamSage/plugin-kits')
+        assert not (root/'marketplace').exists()
+        personal = marketplace/'examsage-student-courses'
         listing = call(personal, env, 'list_courses', {})['structuredContent']['courses']
         assert any(row['course_id']==course and row['name']=='Field notes 课程' for row in listing)
-        demos = kit/'marketplace/examsage-student-demos'
+        demos = marketplace/'examsage-student-demos'
         page = call(demos, env, 'get_source_page', {'course_id':'demo-physics','document_id':'lesson','page':2})
         assert '0.05 m' in str(page['structuredContent']['records']) and page['structuredContent']['sources']
     print('PASS: native runtime, first launch, reopen, import, persistent courses, four-subject plugin source page.')

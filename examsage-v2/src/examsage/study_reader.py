@@ -4,6 +4,7 @@ from pathlib import PurePosixPath
 from .chat_store import ChatNotFound
 from .knowledge_map import extracted_text
 from .page_image import is_original_page, source_image
+from .source_reviews import review_warnings
 
 
 def _document(store, scope, ref):
@@ -51,6 +52,13 @@ def read_citation(desk, run_id, evidence_id, ref_index=0, *, page=None, image=Fa
     return read_original(desk, scope, doc, ref.get('page'), quote, page=page, image=image)
 
 
+def page_notes(record):
+    """Caller supplies a scope-filtered original. Keep annotations outside excerpts."""
+    lines = list(record.limitations) + review_warnings(record.details.get('source_reviews', []))
+    lines.extend((record.details.get('visual_review') or {}).get('warnings', []))
+    return list(dict.fromkeys(lines))
+
+
 def read_original(desk, scope, doc, cited_page, quote, *, page=None, image=False):
     """Render a document already resolved within the current, authorized conversation."""
     session, course, store = desk.session_id, desk.course_id, desk.store
@@ -72,7 +80,8 @@ def read_original(desk, scope, doc, cited_page, quote, *, page=None, image=False
     highlight = quote if number == cited_page and isinstance(quote,str) and quote.strip() and quote in text else ''
     filename = PurePosixPath(doc.relative_path).name
     result = {'document_id':doc.id, 'filename':filename, 'page':number, 'pages':doc.pages, 'cited_page':cited_page,
-              'text':text, 'highlight':highlight, 'can_previous':original(number-1) is not None,
+              'text':text, 'highlight':highlight, 'limitations':page_notes(record),
+              'can_previous':original(number-1) is not None,
               'can_next':original(number+1) is not None,
               'image_supported':PurePosixPath(filename).suffix.lower() in {'.pdf','.pptx'}}
     if image:

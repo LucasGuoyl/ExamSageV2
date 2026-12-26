@@ -4,9 +4,9 @@
 
 Study from your own lecture notes, past papers and answer keys. Ask about a question, open the page behind each claim and save the passages you want to revisit.
 
-**[Download ExamSage Study 3.1.5 for Windows (ZIP)](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip)** · [SHA-256 checksum](examsage-v2/releases/v3.1.5/SHA256SUMS.txt) · [Student guide](README.en.md) · [Mac pilot](#start-on-mac)
+**[Windows 3.1.5 ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-Windows.zip)** · **[Mac 3.1.5 ZIP for Apple silicon and Intel](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-macOS.zip)** · [Checksums](examsage-v2/releases/v3.1.5/SHA256SUMS.txt) · [Student guide](README.en.md)
 
-**What’s new in 3.1.5** · Look for the purple owl on `ExamSage.exe`, in the sidebar and on the welcome screen. The Windows beta includes sample lessons and lets you import your own courses. The Mac pilot is a separate download.
+**What’s new in 3.1.5** · Look for the purple owl on `ExamSage.exe` or `ExamSage.app`, in the sidebar and on the welcome screen. Both editions include sample lessons and let you import your own courses.
 
 ## Start on Windows
 
@@ -60,13 +60,13 @@ If you [report a problem](https://github.com/LucasGuoyl/ExamSageV2/issues), incl
 
 ## Start on Mac
 
-1. Sign in to Codex with your ChatGPT account. Use the Codex view in the ChatGPT desktop app on a supported Mac, or sign in through the official Codex CLI. Intel Mac users can use the Intel CLI build. [Download the Mac student ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/macos-study-pilot/ExamSage-Study-macOS.zip) and double-click it in Finder. The ExamSage runtime supports macOS 13 or later on both architectures. [Codex CLI setup](https://developers.openai.com/codex/cli)
-2. Double-click **Start ExamSage.command** for English or **开始学习.command** for Chinese. On first launch Terminal downloads and verifies a private Python runtime and course-reading libraries. Keep that window open while you study. Later launches reuse the installed files.
+1. Sign in to Codex with your ChatGPT account. Use the Codex view in the ChatGPT desktop app on a supported Mac, or sign in through the official Codex CLI. Intel Mac users can use the Intel CLI build. [Download the Mac student ZIP](https://raw.githubusercontent.com/LucasGuoyl/ExamSageV2/main/examsage-v2/releases/v3.1.5/ExamSage-Study-macOS.zip) and double-click it in Finder. The ExamSage runtime supports macOS 13 or later on both architectures. [Codex CLI setup](https://developers.openai.com/codex/cli)
+2. Extract the ZIP in Finder on macOS 13 or later and double-click **ExamSage.app**. The first launch downloads and verifies a private Python runtime and course libraries. For startup progress, open **Start ExamSage.command** or **开始学习.command** in the same folder as the app. The beta is unsigned and unnotarized. [Verify your download](README.en.md#open-the-app-on-mac) and follow your device policy.
 3. Your default browser opens ExamSage. Choose **Try the spring lesson** or **Import materials**. Your courses and review history stay under your macOS user account. New answers use your available Codex allowance. [Mac startup and storage guide](examsage-v2/student_kit/MAC-START-HERE.txt)
 
 ## More help
 
 - [Student guide](README.en.md) · [Troubleshooting](README.en.md#troubleshooting) · [Example materials and credits](examsage-v2/examples/course-packs/README.md)
-- [Developer guide](examsage-v2/README.md) · [Windows pilot checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac pilot checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)
+- [Developer guide](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)
 
-The 3.1.5 public beta is a separately packaged Windows build. The existing source build and CI checks still target the earlier pilots. Use the versioned ZIP above for the beta.
+Both workflows compare the latest downloadable kits with fresh builds and exercise the shipped student interface with simulated model replies.

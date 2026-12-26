@@ -13,7 +13,7 @@ from .chat_models import ModelAnswer
 from .source_reviews import review_warnings
 from .domain import PaperSelection, digest
 from .knowledge_map import MapProposal, browse_materials, prepare_map
-from .model_runtime import RuntimeFailure, MAX_TOOL_CALLS
+from .model_runtime import CITATION_PATTERN, RuntimeFailure, MAX_TOOL_CALLS
 from .numeric_audit import evaluate_expression
 from .search import CourseQueryService, pilot_question, wants_answer
 
@@ -358,6 +358,18 @@ class CourseTools:
             if saved[0] + size > 100000:
                 raise RuntimeFailure('evidence_limit', '本轮证据已超出完整上下文预算，请缩小问题；未裁切题干或公式。',
                     details={'used_bytes': saved[0], 'requested_bytes': size, 'limit_bytes': 100000})
+            # Re-reading a page can return only record references. Put the actual
+            # citation IDs next to their locations even when the text was reused.
+            if name == 'get_source_page':
+                index = {eid: [{'filename': r['filename'], 'page': r['page']}
+                               for r in self.evidence[eid]['refs']]
+                         for row in (*result['records'], *result['record_references'])
+                         for eid in row['evidence_ids']}
+                if index:
+                    indexed = {**result, 'citation_index': index}
+                    expanded = len(json.dumps(indexed, ensure_ascii=False).encode('utf-8'))
+                    if saved[0] + expanded <= 100000:
+                        result, size = indexed, expanded
             self._bytes = saved[0] + size
             self.trace[-1]['payload_bytes'] = size
             return result
@@ -538,12 +550,14 @@ def validate_answer(raw, tools, *, question=''):
     if question.lstrip().startswith(MAP_REQUEST_PREFIX) and tools.knowledge_map is None:
         raise RuntimeFailure('knowledge_map_missing', '本轮没有生成可按原页核对的知识结构。请缩小资料范围或重新生成。')
     used = []
-    for paragraph in answer.paragraphs:
+    for number, paragraph in enumerate(answer.paragraphs, start=1):
         if paragraph.kind in {'source', 'derivation'} and not paragraph.citations:
             raise RuntimeFailure('missing_citation', '回答中的资料结论缺少来源，未展示为已完成答案。')
         for eid in paragraph.citations:
             if eid not in tools.evidence:
-                raise RuntimeFailure('invalid_citation', '回答引用了本轮未取得的来源，已拦截。')
+                reason = 'unknown_id' if re.fullmatch(CITATION_PATTERN, eid) else 'invalid_format'
+                raise RuntimeFailure('invalid_citation', '回答引用了本轮未取得的来源，已拦截。',
+                    details={'reason': reason, 'paragraph': number, 'available_count': len(tools.evidence)})
             if eid not in used:
                 used.append(eid)
     graph = tools.knowledge_map

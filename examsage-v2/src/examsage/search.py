@@ -11,15 +11,14 @@ from .lexical import cjk_terms
 
 STOP = set('the a an of and to is are what how why does do in for from with this that it as be can explain find about between versus'.split())
 YEAR = re.compile(r'(?<!\d)(20\d{2})(?!\d)')
-QUESTION = re.compile(r'(?:(?<![a-z])(?:question|q)\s*|第\s*)(\d+)(?!\d)(?:\s*题)?(?:\s*[（(]\s*([ivx]+|[a-z])\s*[）)])?',re.I)
+QUESTION = re.compile(r'(?:(?<![a-z])(?:question|q)\s*|第\s*(?=\d+\s*[题題]))(\d+)(?!\d)(?:\s*[题題])?',re.I)
 ACADEMIC_YEAR = re.compile(r'(?<!\d)(20\d{2})\s*[-–/]\s*(20\d{2}|\d{2})(?!\d)')
-PILOT_QUESTION = re.compile(r'(?:(?<![a-z])(?:question|q)\s*|第\s*)(\d+)(?!\d)(?:\s*题)?',re.I)
 
 
 def pilot_question(query: str):
     """Parse one explicit part path; unknown descendants never become whole Qs."""
     text=unicodedata.normalize('NFKC',query)
-    matches=list(PILOT_QUESTION.finditer(text))
+    matches=list(QUESTION.finditer(text))
     if len(matches)!=1:return None
     match=matches[0];tail=text[match.end():];parts=[]
     letters=r'(?:[ivx]+|[a-z])';token=r'(?:[ivx]+|[a-z]|\d+)'
@@ -147,11 +146,11 @@ def conflicting_selected_year(query, year):
         context = (
             re.search(r'(?:考年|考试年份|试卷年份|学年|原卷|试卷|真题|\b(?:academic year|exam(?: year)?|paper)(?:\s+(?:in|of|for))?)\s*[:：]?\s*$', before, re.I)
             or re.match(r'\s*(?:年(?:度)?\s*)?(?:的\s*)?[,，:：]?\s*'
-                        r'(?:学年|考年|(?:期末|期中|正式|补考)?(?:考试|原卷|试卷|考卷|真题)|卷|第\s*\d+\s*题|Q(?:uestion)?\s*\d|'
+                        r'(?:学年|考年|(?:期末|期中|正式|补考)?(?:考试|原卷|试卷|考卷|真题)|卷|第\s*\d+\s*[题題]|Q(?:uestion)?\s*\d|'
                         r'\b(?:academic year|exam|paper|sitting|solutions?|answers?)\b)', after, re.I)
             or re.match(r'\s*年(?:度)?\s*(?:的\s*)?(?:参考|标准|官方)?(?:答案|解答|评分)', after)
             or re.match(r'\s*年?\s*(?:和|与|、|及|\band\b|\bor\b)\s*'+years, after, re.I)
-            or (re.search(r'(?:Q(?:uestion)?\s*\d+|第\s*\d+\s*题)(?:\s*\([a-z\d.]+\))+\s*[,，:：]?\s*$', before, re.I)
+            or (re.search(r'(?:Q(?:uestion)?\s*\d+|第\s*\d+\s*[题題])(?:\s*\([a-z\d.]+\))+\s*[,，:：]?\s*$', before, re.I)
                 and re.fullmatch(r'\s*年?\s*(?:(?:的\s*)?(?:答案|解答|题目|answer|solution))?[?？。.! ]*', after, re.I)))
         if context and (m[2] or int(m[1]) != year):
             return True
@@ -300,8 +299,8 @@ class CourseQueryService:
             ranks.append([r[0] for r in rows])
         exact_ids=[]
         years=list(dict.fromkeys(YEAR.findall(query)))
-        requested=pilot_question(query) if PILOT_QUESTION.search(query) else None
-        if len(years)==1 and PILOT_QUESTION.search(query) and requested is None:
+        requested=pilot_question(query) if QUESTION.search(query) else None
+        if len(years)==1 and QUESTION.search(query) and requested is None:
             bundle.sufficiency='insufficient'
             bundle.limitations.append('Question or subquestion path is ambiguous; request one complete path at a time.')
             return bundle

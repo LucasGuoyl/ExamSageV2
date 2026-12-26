@@ -1,0 +1,5 @@
+#!/bin/sh
+# Finder may set an unrelated working directory or relocate a downloaded app.
+set -eu
+cd -P "$(/usr/bin/dirname "$0")/../Resources/kit"
+exec /bin/sh ./macos/start.sh study --language en

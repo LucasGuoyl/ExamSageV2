@@ -1,58 +1,25 @@
-ExamSage student kit for Windows
+押题宝 · Windows 学生版 3.1.5
 
-START STUDYING
+第一次打开
 
-1. Sign in to the official Codex desktop app on Windows with your ChatGPT account. ExamSage uses the Python runtime supplied with Codex, including Tk, Pydantic v2, pypdf, Pillow and pypdfium2. Your account's available Codex allowance covers model answers. You do not need to configure an API key.
+1. 在 Windows 上打开官方 Codex 桌面应用，用自己的 ChatGPT 账号登录。学生版需要 Codex 随附的 Python 运行环境和 Edge。提问会占用你现有的 Codex 套餐用量。无需配置 API Key。套餐不可用时请停止提问，已保存的原页和复习记录仍可在本机查看。
 
-2. Extract the entire ExamSage-Study-Windows.zip to a folder you can write to. Double-click Start ExamSage.bat. The student app opens in the local browser. Choose English or Chinese in the sidebar. Previously imported courses are available under the same Windows account.
+2. 右键 ZIP，选择「全部解压」。保留解压目录内的所有文件，双击其中的 ExamSage.exe。不要从压缩包里直接运行，也不要单独移走 EXE。想放到桌面，可右键这个 EXE 创建快捷方式，把快捷方式移到桌面。日常只需双击，不用运行 BAT、PowerShell 或手动启动服务器。要切换语言，在侧栏底部选择 English 或中文。
 
-3. Choose Open spring example to try the included two-page lesson. Ask "What are the original stiffness and load? Find the extension, citing the assumptions page and the calculation page." Page 1 of lesson.txt gives 200 N/m and 10 N. Page 2 gives 0.05 m. In the same conversation, ask "Keep the assumptions and change the force to 20 N." Check the revised result of 0.10 m on page 2.
+3. 首次建议点「试用弹簧课件」。试问「原来的刚度和载荷是多少？算出伸长量，并分别引用条件页和计算页。」打开原页，检查第 1 页的 200 N/m 和 10 N，再检查第 2 页的 0.05 m。在同一对话追问「其他条件不变，拉力改成 20 N 呢？」第 2 页可核对 0.10 m。
 
-4. For your own course, choose Import materials. Select one course's PDFs, PowerPoint slides (.pptx), plain text (.txt) or Markdown (.md). Enter the course name and subject and choose each file's role. You can distinguish official past papers, mock papers and answer keys. Enter the corresponding exam year when known. A single import accepts up to 24 files totalling 64 MiB.
+用自己的课程复习
 
-ASK QUESTIONS AND OPEN SOURCES
+• 点「导入课件」，同一门课的 PDF、PPTX、TXT 或 Markdown 一起选。每次最多 24 个文件，合计不超过 64 MiB。填写课程名称、学科和文件类型。把真题、模拟题、答案和课件分开标记，年份不明时留空。学生包附物理、数学、文学和历史示例。私人试卷、保险资料和个人学习记录由你自己保管。
+• 在底部输入问题，点向上箭头或按 Ctrl+Enter 发送，按 Enter 换行。可以停止生成，直接追问，或在侧栏切换课程和会话。
+• 「本题出处总览」列出与回答有关的资料。点回答旁的「对照出处」，再点资料卡片或页码。核对文件、题号、上下文和原页图。文件页码自第一页起计，可能和印刷页码不同。讲义内容、题库参考和示例推导的依据各有不同。缺少官方答案时请保留疑问。
+• 在原页点「加入本课复习」。下次用同一 Windows 账户打开 ExamSage.exe，选择该课程和「本课复习」。先回忆，再点「揭开原页核对」，按情况选「还要练」或「已掌握这页」。练习问题和自评会保存，当前填写的回忆草稿仅在这张卡片的本次操作期间保留。
+• 「知识与考前练习」可帮助确定复习顺序。检查样本年份、未分类题和原文。没有年份的题库无法证明明年会考什么。
 
-Type a course question in the box at the bottom. Ctrl+Enter or the up arrow sends it. Enter adds a line break. You can stop a response in progress and ask a follow-up in the same box. The sidebar lets you switch courses or conversations or start a new conversation.
+断线或升级
 
-Use Sources for this question to see which points cite which past papers and lecture notes. Select Compare sources beside one part of the answer to see its direct references and related leads. A past-paper card shows the verified question number, recorded exam year and file page when available. Open a card or page number to read the source. Return to the source comparison to switch between the exam and lecture evidence. If only lecture evidence is available, the exam section reports the search result.
+再次双击会尝试回到原学习窗口。本机服务意外退出后，应用会尝试恢复。请先保留草稿，查看对话记录，确认原问题是否已收到回答，再决定是否重发。关闭窗口后会等正在生成的回答结束再退出。若提示文件不完整，请解压到新目录。应用未经代码签名。系统阻止启动时请核对文件来源，按所在机构的设备规则处理。
 
-Original PDF images and available full-slide renderings can be opened and enlarged. On a narrow screen, select a page number to read, then close the reader to return to the conversation. Alt+R opens the reader. Alt+Q returns to the question box. The ChatGPT plan indicator beside an answer means that turn passed the subscription check.
+隐私与账户
 
-REVIEW NEXT TIME
-
-On an original page, choose Add to course review. Reopen Start ExamSage.bat under the same Windows account. In Course review, select a page and try recalling or typing your answer. Choose Reveal source page and compare it with what you remembered. You can edit the practice question and select Practise again or Mark as learned. The question and your self-assessment are saved for this course. The answer draft is kept for the current card session.
-
-QUESTIONS TO TRY
-
-"Which courses have I imported? Find the original wording for this concept. Give the filename and page."
-
-"Using past official papers, suggest a revision order. Which years are represented? How many questions lack topic labels? Give an example with its page."
-
-"Give me one multiple-choice question from this paper. Wait for my answer before explaining the options and showing the matching handbook page."
-
-"In the history example, which claim does the declaration itself support? What other sources would we need to establish what actually happened?"
-
-For papers without printed topic headings, ask for a breakdown by numbered subquestion with a short quotation, year, filename and page. You can request a cutoff such as papers before 2025. The assistant can propose classifications from the wording and explain which ones need a teacher's review. Similar-looking questions may test different skills. These proposed labels stay in the conversation.
-
-READING LIMITS
-
-File pages count from the beginning of the supplied file. They may differ from printed page numbers. PDF page images, extracted slide text, embedded images and full-slide renderings have distinct availability. Check the status returned for that source. A newly imported page or proposed pairing still needs academic review. A practice example illustrates a teaching point. Evidence of an official answer or the scope of a future exam must come from the relevant course or examiner.
-
-ACCOUNT AND STORAGE
-
-Courses, chat history and review progress are stored in %LOCALAPPDATA%\ExamSage\student-workspaces. People who share a Windows login share that student space. When you ask a question, the official Codex host sends the question, conversation context and relevant course excerpts to ChatGPT. If the sign-in or available plan usage cannot be verified, or usage is exhausted, the window explains the problem and stops. Back up local student data using your normal Windows backup process.
-
-OPTIONAL CODEX PLUGINS
-
-The Start ExamSage.bat launcher opens the study app directly. Use the following steps if you also want course tools in a native Codex chat.
-
-1. Keep the entire extracted folder. Run Register Student Plugins.bat. It prepares the personal-course and four-subject demo plugins and registers the local student marketplace with Codex.
-2. In the Codex plugin directory, select the ExamSage student marketplace and install and enable the personal-course and demo-course plugins. Fully exit and reopen Codex if the tools do not appear in the current chat.
-3. Run Import Course Files.bat to add materials through the plugin workflow. Import one course at a time with the same file limits and role/year labels described above.
-4. When moving to another computer, prepare and register the kit again on that computer. The generated marketplace records the interpreter location for that installation. Older registered directories may retain their previous display names. The student pack uses marketplace ID examsage-student. To replace an old registration that points elsewhere, uninstall its two student plugins in Codex, remove that marketplace with "codex plugin marketplace remove examsage-student", then extract the new ZIP to a new folder and register it. Registering a kit on the same machine uses the existing local student workspace.
-
-The 0.6.4 student plugin supports explicit English and Chinese exam headings. Course pages and quotes preserve the imported originals. The English interface can therefore display source material in another language.
-
-Project and latest Windows release checks
-https://github.com/LucasGuoyl/ExamSageV2
-https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml
+本机保存路径为 %LOCALAPPDATA%\ExamSage\student-workspaces。同一 Windows 账户会共用课程与对话。提出问题时，官方 Codex 会把问题、相关上下文和资料片段送给 ChatGPT。只导入获准这样使用的资料。请勿把课程、个人记录、账号或登录信息发给别人。日常使用无需安装可选的本机课程插件。

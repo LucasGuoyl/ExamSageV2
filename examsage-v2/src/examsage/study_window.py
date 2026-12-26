@@ -1,9 +1,5 @@
 """Daily study window for the downloadable Windows kit."""
 from contextlib import closing
-from hashlib import sha256
-from io import BytesIO
-import json
-from pathlib import Path
 import re
 import sqlite3
 from uuid import uuid4
@@ -12,14 +8,14 @@ from .chat_runner import ChatRunner
 from .chat_store import student_process_lock
 from .import_receipt import checked_child
 from .model_runtime import SubscriptionRuntime
-from .student_import import import_selection
+from .study_examples import identify, open_example
 from .student_workspace import local_workspace, recipient_workspace_root, student_tools
 
 
 class StudyDesk:
     def __init__(self, workspace, *, runtime_factory=SubscriptionRuntime):
         self.workspace = workspace
-        self.tools = student_tools(None, workspace)
+        self.tools = student_tools(getattr(workspace, 'study_library', None), workspace)
         self.folder = checked_child(workspace.chats, 'study-window')
         self.runtime_factory = runtime_factory
         self.runner = None
@@ -28,32 +24,32 @@ class StudyDesk:
         self.lock.__enter__()
 
     def courses(self):
-        return self.workspace.private_catalog()
+        courses = self.workspace.private_catalog()
+        for slug, (folder, name) in self.workspace.public_entries(self.tools.library).items():
+            try:
+                self.tools.open_public(slug, folder)
+            except (OSError, ValueError, sqlite3.DatabaseError):
+                continue
+            courses.append({'slug':slug, 'name':name if isinstance(name,str) and name.strip() else slug})
+        return courses
+
+    @property
+    def example_subject(self):
+        if not self.course_id or not self.course_id.startswith('upload-'):
+            return None
+        scope = self._current()
+        docs = self.store.manifest(scope).documents
+        allowed = self.store.permitted_documents(scope)
+        if any(d.id not in allowed for d in docs):
+            return None
+        match = identify(docs)
+        return match[0] if match else None
+
+    def example(self, subject, language='zh'):
+        return open_example(self, subject, language)
 
     def spring_example(self, language='zh'):
-        """Open the bundled two-page lecture under the current student's identity."""
-        kit = Path(__file__).resolve().parents[2]
-        if language not in ('zh', 'en'):
-            raise ValueError('Unsupported study language.')
-        base = checked_child(kit, 'examples/course-packs-en/physics' if language == 'en' else 'examples/course-packs/physics')
-        pack = json.loads(checked_child(base, 'pack.json').read_bytes())['manifest']
-        name = 'Physics example · Linear spring' if language == 'en' else '物理示例 · 线性弹簧'
-        filename = 'lesson.txt'
-        content = checked_child(base, filename).read_bytes()
-        digest = sha256(content).hexdigest()
-        if not any(doc['relative_path'] == filename and doc['sha256'] == digest
-                   for doc in pack['documents']):
-            raise ValueError('弹簧课件与随包清单不符，请重新解压学生包。')
-        for course in self.courses():
-            if course['name'] == name:
-                binding, store = self.tools._course(course['slug'])
-                docs = store.manifest(binding.scope).documents
-                if (len(docs) == 1 and docs[0].sha256 == digest and docs[0].kind == 'lecture'
-                        and Path(docs[0].relative_path).name == filename):
-                    return course['slug']
-        result = import_selection(self.workspace.imports, name, 'Physics' if language == 'en' else '物理', [(filename, BytesIO(content))],
-                                  materials=[{'filename': filename, 'kind': 'lecture'}], record_receipt=True)
-        return 'upload-' + result['id']
+        return self.example('physics', language)
 
     def select(self, course_id):
         if self.run_id:
@@ -80,7 +76,7 @@ class StudyDesk:
             return []
         return self.runner.store.messages(self._current(), self.session_id)
 
-    def send(self, question):
+    def send(self, question, *, slide_png=None):
         scope = self._current()
         if self.run_id:
             raise ValueError('请等当前回答结束。')
@@ -88,8 +84,9 @@ class StudyDesk:
             raise ValueError('请输入 1 至 4000 个字符的问题。')
         if not self.session_id:
             self.session_id = self.runner.store.create_session(scope, question.strip()[:60])['id']
+        image_args = {'slide_png':slide_png} if slide_png is not None else {}
         run = self.runner.submit(self.store, scope, self.session_id, question.strip(), uuid4().hex,
-                                 scope_guard=self._current, course_id=self.course_id)
+                                 scope_guard=self._current, course_id=self.course_id, **image_args)
         self.run_id = run['id']
         return self.run_id
 

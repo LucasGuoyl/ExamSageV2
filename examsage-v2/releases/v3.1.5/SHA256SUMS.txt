@@ -1,1 +1,2 @@
 e8bbf7678e94cda4b17a8931d8770119626cccc654e978512c15ede976f90bbe  ExamSage-Study-Windows.zip
+23ae2be68a8a6637f6d8266e82680420d000459f240e72f5ed4670f4f3953f36  ExamSage-Study-macOS.zip

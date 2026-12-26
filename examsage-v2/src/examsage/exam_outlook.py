@@ -146,7 +146,7 @@ def _indexed_headings(store,scope,metadata):
                 yield doc_id,page,item
 
 
-def _heading_observations(store, scope, papers, question_pages, metadata):
+def _heading_observations(store, scope, papers, question_pages, metadata, annotation_cutoff=None):
     editions = {(year,doc.sha256) for doc,year,_ in papers.values()}
     headings, checked = defaultdict(dict), defaultdict(dict)
     spellings = {}
@@ -167,7 +167,7 @@ def _heading_observations(store, scope, papers, question_pages, metadata):
     for doc_id, page, item in _indexed_headings(store,scope,metadata):
         add(headings,doc_id,page,item['number'],item['topic'],
             {'label_origin':'paper_heading','heading':item['heading']})
-    allowed = scoped_topic_evidence(metadata, papers, scope.cutoff if scope.strict_history else None)
+    allowed = scoped_topic_evidence(metadata, papers, annotation_cutoff)
     for doc_id, entries in allowed.items():
         for item in entries:
             add(checked, doc_id, item['page'], item['number'], item['topic'],
@@ -272,13 +272,17 @@ def eligible_exam_materials(store, scope, year_filter, latest_material_year, met
     return papers, references
 
 
-def _observations(store, scope, year_filter, latest_material_year, question_pages):
+def _observations(store, scope, year_filter, latest_material_year, question_pages, *, annotation_cutoff=None):
+    # A known compilation date can be newer than the paper containing the quote.
+    # Never use this optional limit to relax the caller's grant.
+    if scope.strict_history:
+        annotation_cutoff = min(scope.cutoff, annotation_cutoff or scope.cutoff)
     metadata = store.metadata(scope) or {}
     indexed_headings = metadata.get('paper_heading_index') in (LEGACY_HEADING_INDEX, HEADING_INDEX)
     papers, references = eligible_exam_materials(store, scope, year_filter, latest_material_year, metadata)
     paper_scope = scope.model_copy(update={'allowed_sources':sorted(papers)})
     if indexed_headings:
-        topics, years, coverage = _heading_observations(store,paper_scope,papers,question_pages,metadata)
+        topics, years, coverage = _heading_observations(store,paper_scope,papers,question_pages,metadata,annotation_cutoff)
         from .numbered_pages import original_question_pages
         for doc, year, basis in papers.values():
             known = {n for y,h,n in question_pages if (y,h)==(year,doc.sha256)}
@@ -292,7 +296,7 @@ def _observations(store, scope, year_filter, latest_material_year, question_page
         return topics, years, coverage
     mapping_scope = scope.model_copy(update={'allowed_sources':sorted(set(papers) | references)})
     checked_documents = set(metadata.get('paper_topic_documents', ()))
-    checked = structured_question_evidence(metadata,papers,scope.cutoff if scope.strict_history else None)
+    checked = structured_question_evidence(metadata,papers,annotation_cutoff)
     checked_parents = set()
     parents, tagged, paper_questions = set(), set(), set()
     topics = defaultdict(dict)
