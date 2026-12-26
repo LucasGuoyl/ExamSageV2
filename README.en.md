@@ -108,10 +108,12 @@ For offline reading, the **Import Course Files** launcher gives you a local read
 
 ## Optional course tools inside Codex
 
-The main study window opens directly from **ExamSage.app** on Mac or **ExamSage.exe** in the Windows public beta. You can skip plugin registration for normal study. If you also want to ask about a course in a native Codex chat, keep the extracted kit in a permanent folder and follow these steps.
+The main study window opens directly from **ExamSage.app** on Mac or **ExamSage.exe** on Windows. You can skip plugin registration for normal study. To ask questions in a native Codex chat, follow the steps below. On Mac, keep the command launchers next to the app when running them.
 
 1. Run **Register Student Plugins.command** on Mac or **Register Student Plugins.bat** on Windows. In the Codex plugin directory, open **ExamSage Student**, then install and enable **ExamSage · My courses** and **ExamSage · Four subject demos**. Fully exit and reopen Codex if the tools do not appear.
 2. Use **Import Course Files.command** on Mac or **Import Course Files.bat** on Windows to add your own course through the file picker. For the demo plugin, choose among physics, mathematics, literature and history. [Demo lessons and suggested questions](examsage-v2/examples/course-packs/README.md)
-3. In a Codex chat with the course tools enabled, ask “List the courses available to me.” Choose one, then ask for a passage by filename and page. Keep the extracted folder in place because the plugin registration refers to files there.
+3. In a Codex chat with the course tools enabled, ask “List the courses available to me.” Choose one, then ask for a passage by filename and page.
+
+Windows registers the plugins in the extracted folder, so keep that folder in place. Mac registration uses a separate copy under `~/Library/Application Support/ExamSage/plugin-kits`. You can move the Mac app after registration.
 
 [Repository home](README.md) · [Developer and build instructions](examsage-v2/README.md) · [Windows release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/student-release.yml) · [Mac release checks](https://github.com/LucasGuoyl/ExamSageV2/actions/workflows/macos-student.yml)
